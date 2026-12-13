@@ -186,6 +186,7 @@ class ReactiveAuctionConfig:
     target_cpa: float = 12.0       # Target CPA ceiling C
     value_norm_cap: float = 60.0   # Normalization cap for value score
     rival_eta: float = 0.28        # Smooth monotone dual-pacing step size (0.0 => strictly exogenous!)
+    intraday_eta: float = 0.0      # Optional within-cycle intraday rival adaptation (stress test!)
     rival_elasticity: float = 1.15 # Sensitivity of rival bids to pacing multiplier x_r
     rival_shared_budget: float = 95.0
     rival_bg_budget: float = 85.0
@@ -310,18 +311,21 @@ class ReactiveFPAExchange:
         true_pcvr = np.clip(obs_pcvr * qual_shock, 0.005, 0.92)
         conv_realized = (rng.random(H) < true_pcvr).astype(np.int8)
 
-        # Competitor bids (depend on persistent rival state x_rivals + private quality signal -> adverse selection!)
+        # Competitor base bids (before optional intraday adaptation)
         rival_cvr_est = 0.35 * obs_pcvr + 0.65 * true_pcvr
-        rival_mult = self.rival_base_mult * np.exp(cfg.rival_elasticity * self.x_rivals)
         seg_pref_mat = self.rival_seg_pref[:, segs].T  # (H, n_rivals)
         rival_noise = np.exp(rng.normal(0.0, cfg.price_noise_std, size=(H, cfg.n_rivals)))
-        rival_bids_all = (rival_cvr_est[:, None] * cfg.target_cpa) * rival_mult[None, :] * seg_pref_mat * rival_noise
         bg_noise = np.exp(rng.normal(0.0, 0.04, size=cfg.n_rivals))
+        base_rival_bids = (rival_cvr_est[:, None] * cfg.target_cpa) * self.rival_base_mult[None, :] * seg_pref_mat * rival_noise
 
-        # Pre-compute market clearing threshold vector P_t (when rivals have generous intraday capacity,
-        # P_t = max_r rival_bids[t, r] is strictly exogenous within the cycle given X_c -> matches Thm 3!)
-        max_rival_bids = np.max(rival_bids_all, axis=1)
-        win_rival_idx = np.argmax(rival_bids_all, axis=1)
+        x_intraday = self.x_rivals.copy()
+        if cfg.intraday_eta == 0.0:
+            rival_bids_all = base_rival_bids * np.exp(cfg.rival_elasticity * self.x_rivals)[None, :]
+            max_rival_bids = np.max(rival_bids_all, axis=1)
+            win_rival_idx = np.argmax(rival_bids_all, axis=1)
+        else:
+            max_rival_bids = np.zeros(H, dtype=np.float64)
+            win_rival_idx = np.zeros(H, dtype=np.int64)
 
         bidder.reset_cycle(budget=cfg.focal_budget, target_cpa=cfg.target_cpa, n_ticks=T)
         focal_rem = cfg.focal_budget
@@ -336,13 +340,25 @@ class ReactiveFPAExchange:
         last_mean_paid = 0.0
 
         obs_list = obs_pcvr.tolist()
-        p_list = max_rival_bids.tolist()
-        w_r_list = win_rival_idx.tolist()
         c_list = conv_realized.tolist()
+        if cfg.intraday_eta == 0.0:
+            p_list = max_rival_bids.tolist()
+            w_r_list = win_rival_idx.tolist()
+        else:
+            p_list = [0.0] * H
+            w_r_list = [0] * H
 
         tick_records: List[Dict[str, float]] = []
         for t in range(T):
             s0, s1 = t * N, (t + 1) * N
+            if cfg.intraday_eta > 0.0:
+                rb_t = base_rival_bids[s0:s1] * np.exp(cfg.rival_elasticity * x_intraday)[None, :]
+                mr_t = np.max(rb_t, axis=1)
+                wi_t = np.argmax(rb_t, axis=1)
+                max_rival_bids[s0:s1] = mr_t
+                win_rival_idx[s0:s1] = wi_t
+                p_list[s0:s1] = mr_t.tolist()
+                w_r_list[s0:s1] = wi_t.tolist()
             mean_pcvr_t = float(np.mean(obs_pcvr[s0:s1]))
             obs_dict = {
                 "tick": float(t),
@@ -367,6 +383,7 @@ class ReactiveFPAExchange:
             t_wins = 0
             t_spend = 0.0
             t_conv = 0
+            t_rival_spend = np.zeros(cfg.n_rivals, dtype=np.float64)
             bid_scale = mult_t * cfg.target_cpa
             for i in range(s0, s1):
                 f_bid = bid_scale * obs_list[i] if focal_rem > 1e-6 else 0.0
@@ -385,6 +402,12 @@ class ReactiveFPAExchange:
                 else:
                     r_w = w_r_list[i]
                     rival_shared_spend[r_w] += p_i
+                    if cfg.intraday_eta > 0.0:
+                        t_rival_spend[r_w] += p_i
+            if cfg.intraday_eta > 0.0:
+                target_tick = self.rival_shared_budgets / float(T)
+                gap_t = (target_tick - t_rival_spend) / np.maximum(target_tick, 1e-6)
+                x_intraday = np.clip(x_intraday + cfg.intraday_eta * gap_t, cfg.x_min, cfg.x_max)
 
             last_win_rate = t_wins / float(N)
             last_spend = t_spend
