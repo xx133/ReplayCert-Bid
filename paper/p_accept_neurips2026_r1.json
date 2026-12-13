@@ -1,0 +1,413 @@
+{
+  "candidate": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\paper\\main.pdf",
+  "candidate_title": "main.pdf",
+  "venue": "NeurIPS",
+  "year": 2026,
+  "ref_year": 2025,
+  "pipeline": "v2.5",
+  "venue_noise_info": {
+    "noise_ratio_v": 2.85,
+    "n_reviewers": 3.5
+  },
+  "protocol_audit": {
+    "compliant": true,
+    "status_label": "STANDARD PROTOCOL VERIFIED",
+    "override_reason": null,
+    "deviations": [],
+    "k_refs": 10,
+    "permutations": 3,
+    "pipeline": "v2.5",
+    "ref_selection": "topic_matched",
+    "ref_source": "local:refs_NeurIPS_2025",
+    "ref_year": 2025,
+    "vision": true,
+    "independent_dims": true,
+    "pairwise": true,
+    "bidirectional_pairwise": true,
+    "noise_scaling": true,
+    "blinding_audit_passed": true,
+    "offline_isolated": true,
+    "mean_topic_similarity": 0.0468,
+    "min_topic_similarity": 0.0,
+    "references": [
+      {
+        "paper_id": "NEURIPS2025_3JUhkxVlyF",
+        "title": "Mechanism Design for LLM Fine-tuning with Multiple Reward Models",
+        "pages": 36,
+        "topic_similarity": 0.0316,
+        "sha256_short": "0a874126b290",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_3JUhkxVlyF.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_7bEPq5MAQi",
+        "title": "Learning Counterfactual Outcomes Under Rank Preservation",
+        "pages": 30,
+        "topic_similarity": 0.0478,
+        "sha256_short": "5b37730522a9",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_7bEPq5MAQi.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_8P3QNSckMp",
+        "title": "NEURIPS2025_8P3QNSckMp",
+        "pages": 0,
+        "topic_similarity": 0.0,
+        "sha256_short": "3d9fe6a906a2",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_8P3QNSckMp.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_dH6KDsG5GK",
+        "title": "NEURIPS2025_dH6KDsG5GK",
+        "pages": 44,
+        "topic_similarity": 0.0324,
+        "sha256_short": "d86c442788b6",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_dH6KDsG5GK.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_lcUpF96w7Z",
+        "title": "Analytic Energy-Guided Policy Optimization for Offline Reinforcement Learning",
+        "pages": 26,
+        "topic_similarity": 0.0652,
+        "sha256_short": "f74ab9bd36f2",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_lcUpF96w7Z.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "title": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "pages": 32,
+        "topic_similarity": 0.0164,
+        "sha256_short": "a97774719e3a",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_LqgWOxDlrI.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "title": "Adaptive Neighborhood-Constrained Q Learning for Offline Reinforcement Learning",
+        "pages": 27,
+        "topic_similarity": 0.0777,
+        "sha256_short": "53492beb818f",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_qgi5TfBXBw.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "title": "No-Regret Online Autobidding Algorithms in First-price Auctions",
+        "pages": 35,
+        "topic_similarity": 0.136,
+        "sha256_short": "61c7fda16c46",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_xL5kQNdN6k.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_qEfgajdKea",
+        "title": "Efficient Preference-Based Reinforcement Learning: Randomized Exploration Meets Experimental Design",
+        "pages": 37,
+        "topic_similarity": 0.0394,
+        "sha256_short": "e3a0ba0805a3",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_qEfgajdKea.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_TLxJAqucpL",
+        "title": "Design-Based Bandits Under Network Interference: Trade-Off Between Regret and Statistical Inference",
+        "pages": 24,
+        "topic_similarity": 0.0214,
+        "sha256_short": "1e5e150d0aa5",
+        "source_path": "c:\\Users\\xinxu\\research\\ReplayCert-Bid\\refs_NeurIPS_2025\\NEURIPS2025_TLxJAqucpL.pdf"
+      }
+    ]
+  },
+  "calibration": {
+    "p_accept": 0.8682725923825864,
+    "ci_low": 0.7254079467808499,
+    "ci_high": 0.9603346904358063,
+    "p_oracle": 0.8682725923825864,
+    "oracle_ci_low": 0.7254079467808499,
+    "oracle_ci_high": 0.9603346904358063,
+    "p_single_shot": 0.6785411525678,
+    "single_shot_ci_low": 0.5616131543644344,
+    "single_shot_ci_high": 0.8000314095756764,
+    "ci_level": 0.9,
+    "venue_accept_rate": 0.258,
+    "venue_noise_gamma": 0.969852984407789,
+    "recency_logit_offset": -0.25,
+    "p_listwise": 0.9529359130975602,
+    "p_pairwise": 0.5148716952976731,
+    "p_listwise_single_shot": 0.786360692978687,
+    "p_pairwise_single_shot": 0.42908377153943633,
+    "alpha_pw": 0.35,
+    "positioning": {
+      "tier_key": "accept",
+      "tier_index": 3,
+      "label": "Accept",
+      "short_label": "Accept",
+      "label_zh": "\u5efa\u8bae\u5f55\u7528",
+      "color": "#0d9488",
+      "summary": "Comfortably above the venue's typical acceptance bar and competitive against prior-year accepted papers.",
+      "llr_vs_prior": 2.9422,
+      "single_shot_llr_vs_prior": 1.8035,
+      "lift_vs_prior": 3.365,
+      "odds_ratio_vs_prior": 18.957,
+      "venue_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.09901467025495547,
+        "borderline_accept": 0.2104721441656494,
+        "accept": 0.4644252387531829,
+        "strong_accept": 0.7579249884988633
+      },
+      "single_shot_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.1670904655913951,
+        "borderline_accept": 0.24854458037448393,
+        "accept": 0.3997781284959138,
+        "strong_accept": 0.5850672506727472
+      },
+      "veto_capped": true
+    }
+  },
+  "ranking": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.2-sol",
+    "k_refs": 10,
+    "n_permutations": 3,
+    "dim_percentiles": {
+      "novelty": 0.8,
+      "methodology": 1.0,
+      "experiments": 0.8,
+      "clarity": 0.9666666666666667,
+      "veto_resistance": 1.0,
+      "overall": 0.9666666666666667
+    },
+    "dim_mean_ranks": {
+      "novelty": 3.0,
+      "methodology": 1.0,
+      "experiments": 3.0,
+      "clarity": 1.3333333333333333,
+      "veto_resistance": 1.0,
+      "overall": 1.3333333333333333
+    },
+    "pl_theta_candidate": 2.961891467057412,
+    "pl_margin": 3.2580806137631533,
+    "rel_score_candidate": 7.3,
+    "rel_score_ref_mean": 4.706666666666667,
+    "rel_score_ref_std": 1.6343159136920642,
+    "rel_score_z": 1.5868005148862336,
+    "perm_std_overall": 0.05773502691896256,
+    "per_perm_overall_pct": [
+      0.9,
+      1.0,
+      1.0
+    ],
+    "candidate_rationales": [
+      "The suffix identifiability result and replay checks establish a substantive contribution, with production certification still contingent on an unvalidated carryover bound.",
+      "A precise identifiability result and targeted simulation checks make this the strongest paper, though traffic-saving certification still depends on an unvalidated carryover bound.",
+      "The suffix-replay design combines a substantive identifiability result with controlled simulator evidence, but short-suffix certification still requires a carryover bound the evaluation does not establish."
+    ],
+    "ref_ordered_keys": [
+      "NEURIPS2025_qEfgajdKea",
+      "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+      "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+      "NEURIPS2025_dH6KDsG5GK",
+      "NEURIPS2025_lcUpF96w7Z",
+      "NEURIPS2025_3JUhkxVlyF",
+      "NEURIPS2025_TLxJAqucpL",
+      "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+      "NEURIPS2025_7bEPq5MAQi",
+      "NEURIPS2025_8P3QNSckMp"
+    ],
+    "champion_delta": 0.125,
+    "veto_delta": 0.132,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_latency_s": 402.264
+  },
+  "dossier": {
+    "research_area": "Counterfactual Auction Policy Evaluation",
+    "novelty_and_delta_audit": "The conceptual delta is moderate. Clearing-price replay, carryover-aware switchback designs, Wasserstein contraction, and predictable betting are established ingredients, and replaying the candidate's budget and history is a direct coupling argument once full counterfactual telemetry is assumed. The genuine contribution is to combine randomized suffix deployment with exact final-cycle auction replay, then characterize when that design saves traffic and when a shorter suffix makes sustained-deployment performance unidentifiable. The exact total-variation calculation sharpens the comparison with independent per-round assignment, although the exponential gap comes from a worst-case market engineered to reveal information only after a specific action history.",
+    "methodology_and_soundness_audit": "The replay induction and the geometric bias bound follow from the stated model, provided the final-cycle telemetry is invariant to focal bids and contains the outcomes for counterfactual slots. The per-round lower bound is meaningful as a minimax result, but unequal policy kernels alone do not imply that incumbent logs miss the candidate's terminal state distribution. Anytime validity for the sustained-deployment target requires a valid upper bound on carryover, and the simulator's common-random-number diagnostic comes with no simultaneous error guarantee. Independent block resets, focal budget resets, and within-cycle exogeneity also carry substantial deployment costs because ordinary exchange logs can omit conversions for unserved slots and rivals can react within the evaluation cycle.",
+    "full_evaluation_and_visual_audit": "Table 1 and Figure 3 cover two simulated exchanges, ReactiveFPA-6 and a 48-advertiser, three-slot AuctionNet-aligned market, with 1,400 training cycles per market and seed, three seeds on an NVIDIA L4, 360 evaluation blocks per seed, and 400-block Monte Carlo reference risks. Table 1 reports 18/18 exogenous coverage with absolute error at most 0.016, then shows reactive DT High-RTG risk at 0.513 against an offline estimate of 0.198 with 0/3 coverage. In Figure 2's constructed benchmark at q = 0.25 and N = 1,200, increasing H from 2 to 6 cuts informative per-round blocks from 303.0 to 1.1 and exact total variation from 1.000 to 0.296, while whole-block assignment retains about 300 informative blocks. Figure 4's 40-replication audit gives k = 4 coverage of 100% on both audited bidders and whole-block coverage of 97.5% and 95.0%, but padded suffix intervals average 0.467\u20130.550 in width versus 0.347\u20130.354 for whole-block, so the reported 13\u201315% versus 24\u201327% exposure comparison leaves the gain at matched precision unmeasured. The k = 0\u20137 sweep and the DT, IQL, BC-MLP, and tuned-pacing bidders probe useful variation, but bidder diversity cannot substitute for a geometric-mixing switchback or Markovian-interference estimator baseline, and the evidence establishes the designed simulation failure modes without validating production certification.",
+    "writing_and_presentation_audit": "The figures and protocol pseudocode make the main comparisons easy to follow, although the claim of falsely certifying safety at 0.20 cites a point estimate of 0.198 without showing an upper confidence endpoint below 0.20. The manuscript describes a reproducibility repository, but the referenced proof appendices and repository artifacts were absent from the supplied material.",
+    "fatal_flaw_severity": "major",
+    "fatal_flaw_reason": "The traffic-saving certification claim depends on a valid carryover bound for k < H \u2212 1. The experiments use simulator-only common-random-number diagnostics without a simultaneous calibration guarantee, leaving the advertised anytime-valid deployment procedure unverified.",
+    "champion_strength": "weak",
+    "champion_reason": "I would withhold active support for acceptance. The theoretical separation is worth discussing, but the operational advantage depends on telemetry and bias calibration that the evaluation does not establish.",
+    "key_strengths": [
+      "Figure 2c isolates the predicted identifiability threshold at gate depth 3. The gate-hit rate is 0 at k = 2 and 0.2448 at k = 3, versus 0.0140 under independent per-round assignment.",
+      "The 800-block exogenous coupling check reports zero pointwise discrepancies in spend, conversions, and CPA violation across both simulated auction formats.",
+      "Table 1 exposes a practically large reactive replay error. For Tuned-Pacing in ReactiveFPA-6, signed CPA-risk error falls from \u22120.418 with offline replay to \u22120.008 with k = 4.",
+      "Figure 4 shows where unpadded intervals miss at k \u2264 2, making residual carryover visible even when a suffix produces accepted samples at a constant rate."
+    ],
+    "key_weaknesses_and_gaps": [
+      "The experiments supply no deployment-feasible way to validate the carryover bound required for anytime coverage with a short suffix.",
+      "Neither simulator tests missing counterfactual slot conversions, bid-dependent within-cycle clearing thresholds, or a continuous market without independent resets.",
+      "The evaluation omits a strong carryover-aware estimator baseline and an exposure comparison at a common interval half-width.",
+      "Coverage is measured against noisy 400-block Monte Carlo references, with 40 replications on only two bidders in the dedicated audit.",
+      "Figure 4 reports 32 market\u2013bidder\u2013suffix points. A full eight-length sweep over all five bidders in both markets would contain 80 points, so the scope of the coverage claim needs clarification."
+    ]
+  },
+  "pairwise": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.2-sol",
+    "n_anchors": 3,
+    "pw_win_rate": 0.8333333333333334,
+    "pw_margin_mean": 1.5,
+    "anchor_keys": [
+      "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+      "NEURIPS2025_lcUpF96w7Z",
+      "NEURIPS2025_NEURIPS2025_LqgWOxDlrI"
+    ],
+    "anchor_details": [
+      {
+        "ref_key": "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "REPLAYCERT proves a sharp boundary for bidder certification: full clearing telemetry enables exact counterfactual replay even with deterministic policies and zero propensity overlap, yet under reactive rival pacing every estimator using independent cycle assignments can require exponentially more blocks than whole-block randomization at the same exposure. Its suffix design combines terminal-cycle replay with geometric forgetting to trade candidate exposure for a quantified carryover bias, and a contractive shift-register construction shows that a suffix can be too short to identify the target at all.",
+        "skeptic_cand": "The reduced-exposure guarantee requires both bid-invariant final-cycle telemetry with counterfactual conversion outcomes and a valid carryover bound, while the simulator's common-random-number audit provides only an empirical estimate of that bound. At the same block count, the audited padded suffix intervals were 0.467\u20130.550 wide versus 0.347\u20130.354 for whole-block testing, so the study leaves the exposure savings at matched precision unresolved.",
+        "verdict_reason": "A establishes an information-theoretic separation at matched exposure and derives an experimental design from it, with exact whole-block certification available when the suffix bias cannot be bounded. B's benchmark gains are credible, but the soft penalty and policy extraction leave the central link between its geometric theory and its learned policy unproved."
+      },
+      {
+        "ref_key": "NEURIPS2025_lcUpF96w7Z",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.5,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 3.0,
+        "advocate_cand": "REPLAYCERT shows how full-information auction replay can exactly recover an adaptive bidder\u2019s terminal risk without propensity overlap, then proves that endogenous rival response can make independent randomization exponentially less informative than block randomization at the same exposure. Its strongest contribution is the combination of suffix-only deployment, exact final-cycle replay, and a contractive shift-register lower bound showing that a short suffix can leave the target unidentified even with unlimited data.",
+        "skeptic_cand": "The reduced-exposure certificate requires a valid carryover bound, while the reported padding comes from a simulation diagnostic without an end-to-end coverage guarantee. The matched-exposure comparison establishes the failure of independent assignment, while the evaluation leaves the advantage over other structured switchback designs unmeasured and assumes access to latent slot outcomes that production logs may lack.",
+        "verdict_reason": "A establishes an information limit and an experimental design that overcomes it at matched exposure, with its empirical limitations concentrated in the reduced-exposure guarantee. B offers a competitive offline RL heuristic, but its theory leaves the implemented guidance error uncontrolled and its benchmarks do not isolate the contribution of the analytic approximation."
+      },
+      {
+        "ref_key": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "bidirectional": true,
+        "cand_won": false,
+        "outcome": "TIE",
+        "position_consistent": false,
+        "cand_margin": 0.0,
+        "margin_cand_first": -1.0,
+        "margin_ref_first": 1.0,
+        "advocate_cand": "REPLAYCERT proves exact replay for deterministic bidders with zero propensity overlap under exogenous clearing and an exponential minimax advantage for whole-block over independent randomization at matched exposure under reactive clearing. Its suffix design preserves the informative-block rate of whole-block assignment while reducing candidate exposure, and its contractive shift-register construction shows that a short suffix can leave sustained-deployment risk unidentified.",
+        "skeptic_cand": "Low-exposure certification depends on full counterfactual slot outcomes and a valid carryover bound, and the simulator's empirical padding has no end-to-end error guarantee. The per-round benchmark uses exact prefix matching, leaving open how much information a model-based estimator could extract from mixed histories in those same markets.",
+        "verdict_reason": "B narrowly wins because its displayed matroid and knapsack constructions furnish the report-conditional guarantees that its general black-box statement lacks, supporting concrete advances in sequential revenue approximation. A's minimax separation is substantive, but its main practical gain in exposure depends on a carryover bound that the evaluation only estimates."
+      }
+    ],
+    "bidirectional": true,
+    "swap_consistency_rate": 0.6666666666666666,
+    "total_latency_s": 231.021
+  },
+  "ensemble_rankings": [
+    {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.2-sol",
+      "k_refs": 10,
+      "n_permutations": 3,
+      "dim_percentiles": {
+        "novelty": 0.8,
+        "methodology": 1.0,
+        "experiments": 0.8,
+        "clarity": 0.9666666666666667,
+        "veto_resistance": 1.0,
+        "overall": 0.9666666666666667
+      },
+      "dim_mean_ranks": {
+        "novelty": 3.0,
+        "methodology": 1.0,
+        "experiments": 3.0,
+        "clarity": 1.3333333333333333,
+        "veto_resistance": 1.0,
+        "overall": 1.3333333333333333
+      },
+      "pl_theta_candidate": 2.961891467057412,
+      "pl_margin": 3.2580806137631533,
+      "rel_score_candidate": 7.3,
+      "rel_score_ref_mean": 4.706666666666667,
+      "rel_score_ref_std": 1.6343159136920642,
+      "rel_score_z": 1.5868005148862336,
+      "perm_std_overall": 0.05773502691896256,
+      "per_perm_overall_pct": [
+        0.9,
+        1.0,
+        1.0
+      ],
+      "candidate_rationales": [
+        "The suffix identifiability result and replay checks establish a substantive contribution, with production certification still contingent on an unvalidated carryover bound.",
+        "A precise identifiability result and targeted simulation checks make this the strongest paper, though traffic-saving certification still depends on an unvalidated carryover bound.",
+        "The suffix-replay design combines a substantive identifiability result with controlled simulator evidence, but short-suffix certification still requires a carryover bound the evaluation does not establish."
+      ],
+      "ref_ordered_keys": [
+        "NEURIPS2025_qEfgajdKea",
+        "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "NEURIPS2025_dH6KDsG5GK",
+        "NEURIPS2025_lcUpF96w7Z",
+        "NEURIPS2025_3JUhkxVlyF",
+        "NEURIPS2025_TLxJAqucpL",
+        "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "NEURIPS2025_7bEPq5MAQi",
+        "NEURIPS2025_8P3QNSckMp"
+      ],
+      "champion_delta": 0.125,
+      "veto_delta": 0.132,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_latency_s": 402.264
+    },
+    {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.2-astra",
+      "k_refs": 10,
+      "n_permutations": 3,
+      "dim_percentiles": {
+        "novelty": 0.8,
+        "methodology": 1.0,
+        "experiments": 0.9666666666666667,
+        "clarity": 1.0,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "dim_mean_ranks": {
+        "novelty": 3.0,
+        "methodology": 1.0,
+        "experiments": 1.3333333333333333,
+        "clarity": 1.0,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "pl_theta_candidate": 3.41133721396123,
+      "pl_margin": 3.752470935357353,
+      "rel_score_candidate": 8.166666666666666,
+      "rel_score_ref_mean": 4.743333333333334,
+      "rel_score_ref_std": 2.032440919671227,
+      "rel_score_z": 1.6843458032163117,
+      "perm_std_overall": 0.0,
+      "per_perm_overall_pct": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "candidate_rationales": [
+        "The full-telemetry lower bound and sharp suffix threshold give the cohort its strongest verified contribution, though low-exposure certification still depends on an unverified carryover bound.",
+        "The estimator-independent lower bound under full telemetry and the experimentally verified suffix threshold lead the cohort, although unquantified carryover bias limits the practical certificate.",
+        "The full-telemetry lower bound and direct experimental verification of its suffix-length threshold lead the cohort, while uncertainty in the carryover-bias estimate limits the practical certification claim."
+      ],
+      "ref_ordered_keys": [
+        "NEURIPS2025_qEfgajdKea",
+        "NEURIPS2025_TLxJAqucpL",
+        "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "NEURIPS2025_lcUpF96w7Z",
+        "NEURIPS2025_dH6KDsG5GK",
+        "NEURIPS2025_3JUhkxVlyF",
+        "NEURIPS2025_7bEPq5MAQi",
+        "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "NEURIPS2025_8P3QNSckMp"
+      ],
+      "champion_delta": 0.04999999999999999,
+      "veto_delta": 0.099,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_latency_s": 360.848
+    }
+  ]
+}

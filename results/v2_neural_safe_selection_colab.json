@@ -1,0 +1,141 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA L4",
+  "markets": {
+    "reactive_fpa6": {
+      "alpha": 0.35,
+      "gt": {
+        "Tuned-Pacing": {
+          "viol": 0.5925,
+          "val": 0.5234583333333334
+        },
+        "BC-MLP": {
+          "viol": 0.2375,
+          "val": 0.35975
+        },
+        "DT (CPA-Aware)": {
+          "viol": 0.31,
+          "val": 0.48820833333333336
+        },
+        "IQL (High-Vol)": {
+          "viol": 0.3425,
+          "val": 0.4734583333333333
+        },
+        "DT (High-RTG)": {
+          "viol": 0.465,
+          "val": 0.590875
+        }
+      },
+      "b4_map": {
+        "Tuned-Pacing": 0.115,
+        "BC-MLP": 0.085,
+        "DT (CPA-Aware)": 0.075,
+        "IQL (High-Vol)": 0.045,
+        "DT (High-RTG)": 0.08
+      },
+      "mean_drope_ess": 89.49513001597703,
+      "exp_s4_frac": 0.14357551020408163,
+      "exp_wb_frac": 0.2489142857142857,
+      "methods": {
+        "Offline Replay (k=0)": {
+          "fcr": 0.0,
+          "abstain": 0.0,
+          "safe_val_pct": 100.0
+        },
+        "Kernel DR-OPE (Offline)": {
+          "fcr": 0.36,
+          "abstain": 0.0,
+          "safe_val_pct": 62.06639924895451
+        },
+        "HT Switchback (Hoeff CS)": {
+          "fcr": 0.0,
+          "abstain": 1.0,
+          "safe_val_pct": 0.0
+        },
+        "Suffix-k=4 (Betting CS)": {
+          "fcr": 0.0,
+          "abstain": 0.96,
+          "safe_val_pct": 2.947512161816165
+        },
+        "Suffix-k=4 (Padded +b_4)": {
+          "fcr": 0.0,
+          "abstain": 1.0,
+          "safe_val_pct": 0.0
+        },
+        "Whole-Block (Betting CS)": {
+          "fcr": 0.0,
+          "abstain": 0.88,
+          "safe_val_pct": 8.842536485448495
+        }
+      }
+    },
+    "auctionnet_48": {
+      "alpha": 0.3,
+      "gt": {
+        "Tuned-Pacing": {
+          "viol": 0.415,
+          "val": 0.5656538461538462
+        },
+        "BC-MLP": {
+          "viol": 0.205,
+          "val": 0.30238461538461536
+        },
+        "DT (CPA-Aware)": {
+          "viol": 0.215,
+          "val": 0.721576923076923
+        },
+        "IQL (High-Vol)": {
+          "viol": 0.2475,
+          "val": 0.7176923076923077
+        },
+        "DT (High-RTG)": {
+          "viol": 0.1675,
+          "val": 0.4268076923076924
+        }
+      },
+      "b4_map": {
+        "Tuned-Pacing": 0.06,
+        "BC-MLP": 0.105,
+        "DT (CPA-Aware)": 0.16,
+        "IQL (High-Vol)": 0.085,
+        "DT (High-RTG)": 0.075
+      },
+      "mean_drope_ess": 100.80989753540973,
+      "exp_s4_frac": 0.13996734693877552,
+      "exp_wb_frac": 0.24762857142857142,
+      "methods": {
+        "Offline Replay (k=0)": {
+          "fcr": 0.0,
+          "abstain": 0.0,
+          "safe_val_pct": 100.0
+        },
+        "Kernel DR-OPE (Offline)": {
+          "fcr": 0.2,
+          "abstain": 0.0,
+          "safe_val_pct": 79.56931933265818
+        },
+        "HT Switchback (Hoeff CS)": {
+          "fcr": 0.0,
+          "abstain": 1.0,
+          "safe_val_pct": 0.0
+        },
+        "Suffix-k=4 (Betting CS)": {
+          "fcr": 0.0,
+          "abstain": 0.84,
+          "safe_val_pct": 13.676243270614572
+        },
+        "Suffix-k=4 (Padded +b_4)": {
+          "fcr": 0.0,
+          "abstain": 1.0,
+          "safe_val_pct": 0.0
+        },
+        "Whole-Block (Betting CS)": {
+          "fcr": 0.0,
+          "abstain": 0.8,
+          "safe_val_pct": 13.718458504344119
+        }
+      }
+    }
+  },
+  "elapsed_sec": 1307.8
+}

@@ -1,0 +1,84 @@
+{
+  "elapsed_sec": 51.2187294960022,
+  "gt_2000": {
+    "reset": 0.6235,
+    "reset_se": 0.010836631916589574,
+    "stationary": 0.609,
+    "stat_se": 0.010914167834964095
+  },
+  "continuous_nonreset": {
+    "Offline (k=0)": {
+      "cov": 0.0,
+      "mean_signed_err": -0.41519047619047617,
+      "mean_width": 0.1440833333333333
+    },
+    "Suffix-k=4 (unpad)": {
+      "cov": 1.0,
+      "mean_signed_err": -0.008677734736111753,
+      "mean_width": 0.3366666666666666
+    },
+    "Suffix-k=4 (+b4)": {
+      "cov": 1.0,
+      "mean_signed_err": -0.008677734736111753,
+      "mean_width": 0.4966666666666665
+    },
+    "Whole-Block (k=7)": {
+      "cov": 0.9666666666666667,
+      "mean_signed_err": 0.006615115977046959,
+      "mean_width": 0.34374999999999994
+    }
+  },
+  "missing_conversions": {
+    "0.0": {
+      "cal_shift": 0.0,
+      "rep_imp_cov": 0.06666666666666667,
+      "rep_imp_err": -0.2662035981704497,
+      "live_cov": 0.9666666666666667,
+      "live_err": -0.01410966954496659
+    },
+    "0.05": {
+      "cal_shift": 0.05,
+      "rep_imp_cov": 0.0,
+      "rep_imp_err": -0.3593715118889611,
+      "live_cov": 1.0,
+      "live_err": -0.023132179950944402
+    },
+    "0.15": {
+      "cal_shift": 0.15,
+      "rep_imp_cov": 0.0,
+      "rep_imp_err": -0.5052294549886043,
+      "live_cov": 1.0,
+      "live_err": -0.022195311808923927
+    }
+  },
+  "matched_width_025": {
+    "HT Switchback (Hoeff CS)": {
+      "reach_rate": 0.0,
+      "mean_blocks": 1200.0,
+      "mean_cand_cycles": 2107.9333333333334,
+      "mean_final_width": 0.3060122130821358,
+      "cov": 1.0
+    },
+    "Whole-Block (Betting CS)": {
+      "reach_rate": 1.0,
+      "mean_blocks": 504.73333333333335,
+      "mean_cand_cycles": 903.9333333333333,
+      "mean_final_width": 0.24949999999999992,
+      "cov": 0.9666666666666667
+    },
+    "Suffix-k=4 (Betting, unpad)": {
+      "reach_rate": 1.0,
+      "mean_blocks": 568.0,
+      "mean_cand_cycles": 573.2,
+      "mean_final_width": 0.24958333333333327,
+      "cov": 0.9333333333333333
+    },
+    "Suffix-k=4 (Betting, +b=0.03)": {
+      "reach_rate": 0.9333333333333333,
+      "mean_blocks": 947.2333333333333,
+      "mean_cand_cycles": 952.2666666666667,
+      "mean_final_width": 0.25016666666666665,
+      "cov": 0.9666666666666667
+    }
+  }
+}

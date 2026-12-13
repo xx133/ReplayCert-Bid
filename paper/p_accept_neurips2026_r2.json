@@ -1,0 +1,413 @@
+{
+  "candidate": "paper\\main.pdf",
+  "candidate_title": "main.pdf",
+  "venue": "NeurIPS",
+  "year": 2026,
+  "ref_year": 2025,
+  "pipeline": "v2.5",
+  "venue_noise_info": {
+    "noise_ratio_v": 2.85,
+    "n_reviewers": 3.5
+  },
+  "protocol_audit": {
+    "compliant": true,
+    "status_label": "STANDARD PROTOCOL VERIFIED",
+    "override_reason": null,
+    "deviations": [],
+    "k_refs": 10,
+    "permutations": 3,
+    "pipeline": "v2.5",
+    "ref_selection": "topic_matched",
+    "ref_source": "local:refs_NeurIPS_2025",
+    "ref_year": 2025,
+    "vision": true,
+    "independent_dims": true,
+    "pairwise": true,
+    "bidirectional_pairwise": true,
+    "noise_scaling": true,
+    "blinding_audit_passed": true,
+    "offline_isolated": true,
+    "mean_topic_similarity": 0.0569,
+    "min_topic_similarity": 0.0159,
+    "references": [
+      {
+        "paper_id": "NEURIPS2025_3JUhkxVlyF",
+        "title": "Mechanism Design for LLM Fine-tuning with Multiple Reward Models",
+        "pages": 36,
+        "topic_similarity": 0.0226,
+        "sha256_short": "0a874126b290",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_3JUhkxVlyF.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_7bEPq5MAQi",
+        "title": "Learning Counterfactual Outcomes Under Rank Preservation",
+        "pages": 30,
+        "topic_similarity": 0.0715,
+        "sha256_short": "5b37730522a9",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_7bEPq5MAQi.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_dH6KDsG5GK",
+        "title": "NEURIPS2025_dH6KDsG5GK",
+        "pages": 44,
+        "topic_similarity": 0.0334,
+        "sha256_short": "d86c442788b6",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_dH6KDsG5GK.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_lcUpF96w7Z",
+        "title": "Analytic Energy-Guided Policy Optimization for Offline Reinforcement Learning",
+        "pages": 26,
+        "topic_similarity": 0.0702,
+        "sha256_short": "f74ab9bd36f2",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_lcUpF96w7Z.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "title": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "pages": 32,
+        "topic_similarity": 0.0159,
+        "sha256_short": "a97774719e3a",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_LqgWOxDlrI.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "title": "Adaptive Neighborhood-Constrained Q Learning for Offline Reinforcement Learning",
+        "pages": 27,
+        "topic_similarity": 0.0943,
+        "sha256_short": "53492beb818f",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_qgi5TfBXBw.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "title": "No-Regret Online Autobidding Algorithms in First-price Auctions",
+        "pages": 35,
+        "topic_similarity": 0.1372,
+        "sha256_short": "61c7fda16c46",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_NEURIPS2025_xL5kQNdN6k.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_qEfgajdKea",
+        "title": "Efficient Preference-Based Reinforcement Learning: Randomized Exploration Meets Experimental Design",
+        "pages": 37,
+        "topic_similarity": 0.0454,
+        "sha256_short": "e3a0ba0805a3",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_qEfgajdKea.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_TLxJAqucpL",
+        "title": "Design-Based Bandits Under Network Interference: Trade-Off Between Regret and Statistical Inference",
+        "pages": 24,
+        "topic_similarity": 0.0238,
+        "sha256_short": "1e5e150d0aa5",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_TLxJAqucpL.pdf"
+      },
+      {
+        "paper_id": "NEURIPS2025_uih8cWS3JF",
+        "title": "Improved Regret Bounds for Linear Bandits with Heavy-Tailed Rewards",
+        "pages": 25,
+        "topic_similarity": 0.055,
+        "sha256_short": "40b4b567f04a",
+        "source_path": "refs_NeurIPS_2025\\NEURIPS2025_uih8cWS3JF.pdf"
+      }
+    ]
+  },
+  "calibration": {
+    "p_accept": 0.9174139586446459,
+    "ci_low": 0.7852060422290539,
+    "ci_high": 0.9772624747843972,
+    "p_oracle": 0.9174139586446459,
+    "oracle_ci_low": 0.7852060422290539,
+    "oracle_ci_high": 0.9772624747843972,
+    "p_single_shot": 0.7336324828840897,
+    "single_shot_ci_low": 0.6058442903124609,
+    "single_shot_ci_high": 0.838350723862965,
+    "ci_level": 0.9,
+    "venue_accept_rate": 0.258,
+    "venue_noise_gamma": 0.969852984407789,
+    "recency_logit_offset": -0.25,
+    "p_listwise": 0.9883116476116209,
+    "p_pairwise": 0.3448621625270244,
+    "p_listwise_single_shot": 0.8741747923593688,
+    "p_pairwise_single_shot": 0.3306602560397745,
+    "alpha_pw": 0.35,
+    "positioning": {
+      "tier_key": "strong_accept",
+      "tier_index": 4,
+      "label": "Strong Accept",
+      "short_label": "Strong Accept",
+      "label_zh": "\u5f3a\u70c8\u63a8\u8350\u5f55\u7528",
+      "color": "#15803d",
+      "summary": "Top-tier standing well above accepted peers (competitive for Oral / Spotlight / Best Paper recognition).",
+      "llr_vs_prior": 3.4641,
+      "single_shot_llr_vs_prior": 2.0695,
+      "lift_vs_prior": 3.556,
+      "odds_ratio_vs_prior": 31.948,
+      "venue_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.09901467025495547,
+        "borderline_accept": 0.2104721441656494,
+        "accept": 0.4644252387531829,
+        "strong_accept": 0.7579249884988633
+      },
+      "single_shot_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.1670904655913951,
+        "borderline_accept": 0.24854458037448393,
+        "accept": 0.3997781284959138,
+        "strong_accept": 0.5850672506727472
+      },
+      "veto_capped": false
+    }
+  },
+  "ranking": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.2-sol",
+    "k_refs": 10,
+    "n_permutations": 3,
+    "dim_percentiles": {
+      "novelty": 1.0,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 0.9666666666666667,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "dim_mean_ranks": {
+      "novelty": 1.0,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 1.3333333333333333,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "pl_theta_candidate": 3.67681695056433,
+    "pl_margin": 4.044498645620763,
+    "rel_score_candidate": 8.200000000000001,
+    "rel_score_ref_mean": 4.896666666666667,
+    "rel_score_ref_std": 1.6276666890290263,
+    "rel_score_z": 2.0294900396984317,
+    "perm_std_overall": 0.0,
+    "per_perm_overall_pct": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "candidate_rationales": [
+      "The adaptive minimax separation and sharp identifiability threshold have convincing controlled support, with the demonstrated traffic advantage confined to whole-block testing.",
+      "The adaptive minimax separation and sharp identifiability threshold have the strongest combined theoretical and experimental support in the cohort, with the traffic advantage disappearing when audit costs are included.",
+      "The assignment-design minimax separation and sharp carryover threshold stand out, even though the deployable audit erased the measured suffix traffic savings."
+    ],
+    "ref_ordered_keys": [
+      "NEURIPS2025_uih8cWS3JF",
+      "NEURIPS2025_qEfgajdKea",
+      "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+      "NEURIPS2025_dH6KDsG5GK",
+      "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+      "NEURIPS2025_lcUpF96w7Z",
+      "NEURIPS2025_3JUhkxVlyF",
+      "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+      "NEURIPS2025_TLxJAqucpL",
+      "NEURIPS2025_7bEPq5MAQi"
+    ],
+    "champion_delta": 0.35,
+    "veto_delta": 0.099,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_latency_s": 413.212
+  },
+  "dossier": {
+    "research_area": "Sequential Auction Policy Evaluation",
+    "novelty_and_delta_audit": "The conceptual delta is substantial. The strongest contribution is the minimax separation between adaptive assignments under a conditional exposure cap and whole-block assignments at the same marginal exposure, even with complete clearing-price telemetry. The contractive shift-register construction adds a sharp identifiability threshold for suffix length and gives the geometric carryover analysis real content. Own-budget replay, block randomization, predictable betting confidence sequences, and the Hoeffding audit are largely established ideas whose integration serves the new theoretical results.",
+    "methodology_and_soundness_audit": "The replay coupling is technically credible given policy-invariant within-cycle thresholds, observable latent slot outcomes, and identical tie-breaking. Theorem 2 is a worst-case result for a conditional exposure cap, and Section 3.2 overstates it by claiming that unequal rival kernels preclude incumbent logs from visiting candidate states. Theorem 3\u2019s geometric bound depends on Wasserstein contraction and a Lipschitz expected score, with the justification for discontinuous CPA risk relying on an anti-concentration condition along adaptive bidding histories. Proposition 5 handles unobservable carryover through independent whole-block audit traffic and confidence-budget splitting, and the resulting padding overwhelms the traffic savings in the reported one-shot experiments.",
+    "full_evaluation_and_visual_audit": "On the constructed instance in Figure 2, at q = 0.25 and N = 1,200, increasing H from 2 to 6 drops per-round informative blocks from 303.0 to 1.1 and expands the confidence sequence to width 1.000, while whole-block retains about 300 informative blocks and widths of 0.158\u20130.167. Table 1 and Figure 3 cover two simulated exchanges with 6 and 47 adaptive rivals, three NVIDIA L4 training seeds, 1,400 training cycles and 360 test blocks per seed, and five bidders spanning BC-MLP, IQL, two Decision Transformers, and Tuned-Pacing, with offline replay estimating CPA violation at 0.198 against a reference of 0.513 for the high-return Decision Transformer in ReactiveFPA-6. Figure 4 sweeps k from 0 to 7, shows unpadded misses at k \u2264 2, and reports 100% coverage for k = 4 in the 40-replication audit, where padding widens mean intervals from 0.330\u20130.337 to 0.467\u20130.550. Figure 5 shows live final-cycle evaluation restoring 90%\u2013100% observed coverage under intraday reactivity, but the deployable audit yields widths of 0.846\u20130.989 versus 0.141\u20130.295 for whole-block betting, and the matched-width test needs 573.2 candidate cycles for unpadded suffix testing, 952.3 with padding of 0.03, and 903.9 for whole-block betting. Across four safe-selection suites including 300,000 real Criteo impressions with simulated rival responses, whole-block betting and diagnostic suffix testing report 0% false certification over 110 runs, while kernel doubly robust off-policy evaluation reaches 100% in one suite and the Hoeffding switchback abstains throughout, leaving the headline claim of deployable suffix traffic savings under-validated despite convincing controlled evidence for the theoretical separation.",
+    "writing_and_presentation_audit": "The regime diagrams and suffix sweeps make the estimand and assignment designs easy to follow, but the headline savings blur the distinction between simulator diagnostics and audited certification. The supplied pages omit Table 2 and Appendices A\u2013F, limiting verification of the proofs, stress-test results, and safe-selection metrics.",
+    "fatal_flaw_severity": "major",
+    "fatal_flaw_reason": "The biggest veto risk is the failure to demonstrate a traffic advantage for deployable, audited suffix certification at matched precision. The unpaired audit produces widths of 0.846\u20130.989, and even a fixed padding of 0.03 erases the measured advantage over whole-block betting.",
+    "champion_strength": "solid",
+    "champion_reason": "I would support Accept on the strength of the adaptive minimax separation, the contractive identifiability construction, and the experiments that expose where replay fails. The demonstrated operating advantage belongs primarily to whole-block betting, which limits the case for an award.",
+    "key_strengths": [
+      "Figure 2 isolates the exposure-cap mechanism with complete telemetry, showing exact total variation falling from 1.000 to 0.296 under per-round assignment while remaining 1.000 under whole-block assignment.",
+      "The shift-register experiment gives a sharp check on identifiability, with zero gate hits below depth 3 and hit rates of 0.2448 for suffix control and 0.0140 for independent assignments at depth 3.",
+      "Table 1 shows 18/18 coverage in the exogenous controls and a practically consequential reactive replay error of \u22120.418 for Tuned-Pacing.",
+      "The missing-conversion stress test identifies a concrete adverse-selection failure, with 6.7% coverage even at zero marginal miscalibration and 96.7%\u2013100% after live evaluation."
+    ],
+    "key_weaknesses_and_gaps": [
+      "The deployable audit consumes whole-block candidate traffic and yields carryover bounds of 0.359\u20130.499, far above the 0.0305 idealized crossover for total width 0.25.",
+      "Every tested competitor response is simulated, including in Criteo-300k. The non-resetting experiment covers one modeled market and leaves the independent-reset assumptions unvalidated in live traffic.",
+      "The operational comparison uses kernel doubly robust evaluation and a union-bounded Hoeffding switchback. A carryover-aware assignment design with comparably tight sequential inference is missing, and the main switchback comparison keeps assignment fixed while changing the interval construction.",
+      "Theorem 2 establishes a worst-case separation between two different exposure constraints. The benchmark uses independent prefix matching and leaves open how much information adaptive assignments can recover in structured reactive markets.",
+      "The headline zero false-certification count is tempered by 80%\u201396% abstention on the neural bidder pools, and Table 1 reports coverage against finite 400-block Monte Carlo references without propagating reference uncertainty."
+    ]
+  },
+  "pairwise": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.2-sol",
+    "n_anchors": 3,
+    "pw_win_rate": 0.6666666666666666,
+    "pw_margin_mean": 0.8333333333333334,
+    "anchor_keys": [
+      "NEURIPS2025_qEfgajdKea",
+      "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+      "NEURIPS2025_NEURIPS2025_LqgWOxDlrI"
+    ],
+    "anchor_details": [
+      {
+        "ref_key": "NEURIPS2025_qEfgajdKea",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "REPLAYCERT proves that complete auction telemetry can certify deterministic bidders with zero propensity overlap under exogeneity, yet can still require exponentially many blocks once rivals react and exploration is capped conditionally each round. Its suffix protocol turns contractive rival dynamics into a geometric carryover bound while keeping the informative-block probability fixed, and its live evaluation option preserves certification when replay assumptions fail.",
+        "skeptic_cand": "The exponential separation compares a conditional per-round cap with a marginal block cap, so it establishes the value of permitting concentrated exposure and gives no advantage under a shared conditional cap. The reported suffix savings at matched width rely on unpadded diagnostic runs, while the deployable audit produces substantially wider intervals than whole-block testing at the same block horizon.",
+        "verdict_reason": "A\u2019s identifiability results explain when complete logs suffice and when coherent intervention is necessary, and the live whole-block guarantee survives the practical limits of suffix auditing. B\u2019s preference-free reduction is a substantive advance, but its main practical extension has an unresolved mismatch between the information it counts and the labels it collects."
+      },
+      {
+        "ref_key": "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "bidirectional": true,
+        "cand_won": false,
+        "outcome": "TIE",
+        "position_consistent": false,
+        "cand_margin": 0.0,
+        "margin_cand_first": -2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "REPLAYCERT characterizes when full auction telemetry enables exact budget-aware replay and proves that adaptive exploration under a conditional per-cycle cap can require exponentially more blocks than whole-block assignment at equal marginal exposure. Its suffix protocol uses contractive rival dynamics to bound carryover bias geometrically while keeping the probability of an informative block constant, enabling anytime-valid certification of discontinuous CPA risk.",
+        "skeptic_cand": "The exponential separation depends on different assignment constraints, since a whole-block design assigns later cycles to the candidate with conditional probability one after a treated block is revealed. The reported 36.6% matched-width suffix savings use unpadded scores, and the deployable audit produces widths of 0.846\u20130.989 versus 0.141\u20130.295 for whole-block testing at matched block budgets.",
+        "verdict_reason": "B closes the full-feedback benchmark gap for first-price bidding by competing with the optimal randomized hindsight policy at the near-optimal rate. A establishes a meaningful identification result, and its strongest certified matched-width traffic savings come from using established betting confidence sequences on the same whole-block assignment as its Hoeffding baseline."
+      },
+      {
+        "ref_key": "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "bidirectional": true,
+        "cand_won": false,
+        "outcome": "TIE",
+        "position_consistent": false,
+        "cand_margin": 0.5,
+        "margin_cand_first": -1.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "REPLAYCERT identifies when full-information auction logs can certify even discontinuous CPA risk and proves that endogenous rival response can make certification exponentially harder under adaptive per-cycle exposure caps. Its suffix design preserves a constant rate of informative blocks, and the contractive shift-register construction shows that even geometrically fading carryover can hide decisive information until enough consecutive candidate cycles have elapsed.",
+        "skeptic_cand": "The exponential separation applies to a conditional per-cycle cap, whereas whole-block assignment obeys a marginal cap and commits future exposure once the block coin is drawn. In the no-oracle audit, suffix intervals are substantially wider than whole-block intervals at matched block budgets, and the reported whole-block stopping gain over the Hoeffding switchback comes from changing the confidence sequence on the same assignment design.",
+        "verdict_reason": "B narrowly wins because its concrete matroid and knapsack constructions supply report-conditional retention, preserving the substance of its sequential revenue guarantees despite the gap in the general theorem. A establishes a credible minimax separation, but its deployable audit does not demonstrate a suffix exposure advantage at matched certification precision."
+      }
+    ],
+    "bidirectional": true,
+    "swap_consistency_rate": 0.3333333333333333,
+    "total_latency_s": 269.706
+  },
+  "ensemble_rankings": [
+    {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.2-sol",
+      "k_refs": 10,
+      "n_permutations": 3,
+      "dim_percentiles": {
+        "novelty": 1.0,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 0.9666666666666667,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "dim_mean_ranks": {
+        "novelty": 1.0,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 1.3333333333333333,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "pl_theta_candidate": 3.67681695056433,
+      "pl_margin": 4.044498645620763,
+      "rel_score_candidate": 8.200000000000001,
+      "rel_score_ref_mean": 4.896666666666667,
+      "rel_score_ref_std": 1.6276666890290263,
+      "rel_score_z": 2.0294900396984317,
+      "perm_std_overall": 0.0,
+      "per_perm_overall_pct": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "candidate_rationales": [
+        "The adaptive minimax separation and sharp identifiability threshold have convincing controlled support, with the demonstrated traffic advantage confined to whole-block testing.",
+        "The adaptive minimax separation and sharp identifiability threshold have the strongest combined theoretical and experimental support in the cohort, with the traffic advantage disappearing when audit costs are included.",
+        "The assignment-design minimax separation and sharp carryover threshold stand out, even though the deployable audit erased the measured suffix traffic savings."
+      ],
+      "ref_ordered_keys": [
+        "NEURIPS2025_uih8cWS3JF",
+        "NEURIPS2025_qEfgajdKea",
+        "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "NEURIPS2025_dH6KDsG5GK",
+        "NEURIPS2025_NEURIPS2025_xL5kQNdN6k",
+        "NEURIPS2025_lcUpF96w7Z",
+        "NEURIPS2025_3JUhkxVlyF",
+        "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "NEURIPS2025_TLxJAqucpL",
+        "NEURIPS2025_7bEPq5MAQi"
+      ],
+      "champion_delta": 0.35,
+      "veto_delta": 0.099,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_latency_s": 413.212
+    },
+    {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.2-astra",
+      "k_refs": 10,
+      "n_permutations": 3,
+      "dim_percentiles": {
+        "novelty": 1.0,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 1.0,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "dim_mean_ranks": {
+        "novelty": 1.0,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 1.0,
+        "veto_resistance": 1.0,
+        "overall": 1.0
+      },
+      "pl_theta_candidate": 3.6707535881777313,
+      "pl_margin": 4.037828946995504,
+      "rel_score_candidate": 8.466666666666667,
+      "rel_score_ref_mean": 4.9333333333333345,
+      "rel_score_ref_std": 1.689385387798103,
+      "rel_score_z": 2.0914904076082834,
+      "perm_std_overall": 0.0,
+      "per_perm_overall_pct": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "candidate_rationales": [
+        "The full-telemetry lower bound and controlled experiments showing when live execution restores coverage put it first, although the audited suffix protocol has yet to save traffic at matched precision.",
+        "It leads because a lower bound shows why even full clearing-price logs can leave sustained-deployment risk unidentified at practical sample sizes, and controlled experiments isolate when live execution restores coverage, though audited suffixes show no traffic saving at matched precision.",
+        "The full-telemetry lower bound and controlled experiments showing when live execution restores coverage make this the cohort leader, despite the absence of traffic savings for audited suffixes at matched precision."
+      ],
+      "ref_ordered_keys": [
+        "NEURIPS2025_qEfgajdKea",
+        "NEURIPS2025_TLxJAqucpL",
+        "NEURIPS2025_uih8cWS3JF",
+        "NEURIPS2025_lcUpF96w7Z",
+        "NEURIPS2025_NEURIPS2025_qgi5TfBXBw",
+        "NEURIPS2025_3JUhkxVlyF",
+        "NEURIPS2025_dH6KDsG5GK",
+        "NEURIPS2025_7bEPq5MAQi",
+        "NEURIPS2025_NEURIPS2025_LqgWOxDlrI",
+        "NEURIPS2025_NEURIPS2025_xL5kQNdN6k"
+      ],
+      "champion_delta": 0.275,
+      "veto_delta": 0.066,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_latency_s": 359.982
+    }
+  ]
+}

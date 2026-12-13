@@ -14,7 +14,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from replaycert.auctionnet_env import AuctionNet48Config, AuctionNet48ContinuingEnv, replay_auctionnet_full_info
-from replaycert.evaluators import BettingCS
+from replaycert.criteo_env import Criteo300kConfig, Criteo300kContinuingEnv
+from replaycert.evaluators import BettingCS, HoeffdingCS, compute_randomized_audit_pad, select_certified_safe_policy
 from replaycert.theory_envs import (
     AdaptivePacingBidder,
     MixedBehaviorBidder,
@@ -105,7 +106,28 @@ def test_neural_suite_and_spawn_eval_smoke() -> None:
     print("PASS test_neural_suite_and_spawn_eval_smoke", flush=True)
 
 
+def test_prop5_audit_and_safe_selector() -> None:
+    rng = np.random.default_rng(7)
+    diffs = rng.choice([-1.0, 0.0, 1.0], size=80, p=[0.2, 0.6, 0.2])
+    aud = compute_randomized_audit_pad(diffs, delta_audit=0.025, n_pairs_tested=2)
+    assert 0.0 < aud["b_pad"] <= 1.0
+    hcs = HoeffdingCS(delta=0.05, bias=0.0, anytime=True)
+    for _ in range(50):
+        hcs.update(float(rng.random() < 0.3))
+    assert hcs.lo <= hcs.hi
+    sel = select_certified_safe_policy(
+        {"safe_lo": {"u_r": 0.15, "l_v": 0.30, "mean_v": 0.40},
+         "safe_hi": {"u_r": 0.22, "l_v": 0.55, "mean_v": 0.65},
+         "unsafe": {"u_r": 0.40, "l_v": 0.90, "mean_v": 0.95}},
+        alpha=0.25,
+    )
+    assert sel == "safe_hi"
+    assert select_certified_safe_policy({"u": {"u_r": 0.30, "l_v": 0.8, "mean_v": 0.9}}, alpha=0.25) is None
+    print("PASS test_prop5_audit_and_safe_selector", flush=True)
+
+
 if __name__ == "__main__":
     test_theorem1_exactness_both_markets()
     test_betting_cs_validity()
+    test_prop5_audit_and_safe_selector()
     test_neural_suite_and_spawn_eval_smoke()

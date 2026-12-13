@@ -1,0 +1,297 @@
+{
+  "elapsed_sec": 143.78619408607483,
+  "intraday_stress": {
+    "0.0": {
+      "intraday_eta": 0.0,
+      "true_cpa_viol": 0.5666666666666667,
+      "offline": {
+        "cov": 0.0,
+        "mean_signed_err": -0.3752777777777777,
+        "mean_abs_err": 0.3752777777777777,
+        "mean_width": 0.15283333333333332
+      },
+      "wb_replay": {
+        "cov": 0.9333333333333333,
+        "mean_signed_err": 0.027987536761936885,
+        "mean_abs_err": 0.059382708300906376,
+        "mean_width": 0.36524999999999996
+      },
+      "wb_live_betting": {
+        "cov": 1.0,
+        "mean_signed_err": 0.042188508441606085,
+        "mean_abs_err": 0.0581921589668359,
+        "mean_width": 0.37866666666666654
+      },
+      "wb_live_hoeff": {
+        "cov": 1.0,
+        "mean_signed_err": 0.042188508441606085,
+        "mean_abs_err": 0.0581921589668359,
+        "mean_width": 0.605949203609679
+      }
+    },
+    "0.15": {
+      "intraday_eta": 0.15,
+      "true_cpa_viol": 0.7177777777777777,
+      "offline": {
+        "cov": 0.0,
+        "mean_signed_err": -0.5087499999999998,
+        "mean_abs_err": 0.5087499999999998,
+        "mean_width": 0.16475000000000004
+      },
+      "wb_replay": {
+        "cov": 0.0,
+        "mean_signed_err": -0.46885065938593695,
+        "mean_abs_err": 0.46885065938593695,
+        "mean_width": 0.3373333333333334
+      },
+      "wb_live_betting": {
+        "cov": 0.9,
+        "mean_signed_err": -0.016324574847155337,
+        "mean_abs_err": 0.044609444996069815,
+        "mean_width": 0.33541666666666653
+      },
+      "wb_live_hoeff": {
+        "cov": 1.0,
+        "mean_signed_err": -0.016324574847155337,
+        "mean_abs_err": 0.044609444996069815,
+        "mean_width": 0.5768678071873649
+      }
+    },
+    "0.35": {
+      "intraday_eta": 0.35,
+      "true_cpa_viol": 0.84,
+      "offline": {
+        "cov": 0.0,
+        "mean_signed_err": -0.6172222222222222,
+        "mean_abs_err": 0.6172222222222222,
+        "mean_width": 0.17716666666666667
+      },
+      "wb_replay": {
+        "cov": 0.0,
+        "mean_signed_err": -0.6182297578787631,
+        "mean_abs_err": 0.6182297578787631,
+        "mean_width": 0.3228333333333334
+      },
+      "wb_live_betting": {
+        "cov": 1.0,
+        "mean_signed_err": 0.0022744513557810485,
+        "mean_abs_err": 0.03686297153839169,
+        "mean_width": 0.29549999999999993
+      },
+      "wb_live_hoeff": {
+        "cov": 1.0,
+        "mean_signed_err": 0.0022744513557810485,
+        "mean_abs_err": 0.03686297153839169,
+        "mean_width": 0.46709418413486303
+      }
+    },
+    "0.6": {
+      "intraday_eta": 0.6,
+      "true_cpa_viol": 0.98,
+      "offline": {
+        "cov": 0.0,
+        "mean_signed_err": -0.20180555555555557,
+        "mean_abs_err": 0.20180555555555557,
+        "mean_width": 0.16741666666666655
+      },
+      "wb_replay": {
+        "cov": 0.16666666666666666,
+        "mean_signed_err": -0.1787411424250241,
+        "mean_abs_err": 0.1787411424250241,
+        "mean_width": 0.30941666666666656
+      },
+      "wb_live_betting": {
+        "cov": 1.0,
+        "mean_signed_err": 0.009450127656626783,
+        "mean_abs_err": 0.01267966962003971,
+        "mean_width": 0.1024166666666666
+      },
+      "wb_live_hoeff": {
+        "cov": 1.0,
+        "mean_signed_err": 0.009450127656626783,
+        "mean_abs_err": 0.01267966962003971,
+        "mean_width": 0.3256515559100459
+      }
+    }
+  },
+  "prop5_randomized_audit": {
+    "true_cpa_viol": 0.5733333333333334,
+    "horizons": {
+      "naud50_N300": {
+        "n_aud": 50,
+        "N_cert": 300,
+        "tot_blocks": 400,
+        "mean_b_pad": 0.49933248254725093,
+        "prop5_cov": 1.0,
+        "prop5_width": 0.9885664965094502,
+        "prop5_tot_exp": 0.2833333333333333,
+        "wb_cov": 1.0,
+        "wb_width": 0.29516666666666663,
+        "wb_tot_exp": 0.21729166666666666
+      },
+      "naud80_N800": {
+        "n_aud": 80,
+        "N_cert": 800,
+        "tot_blocks": 960,
+        "mean_b_pad": 0.3734843891588348,
+        "prop5_cov": 1.0,
+        "prop5_width": 0.8986989743800128,
+        "prop5_tot_exp": 0.22946180555555556,
+        "wb_cov": 0.9333333333333333,
+        "wb_width": 0.18224999999999988,
+        "wb_tot_exp": 0.21923611111111113
+      },
+      "naud100_N1600": {
+        "n_aud": 100,
+        "N_cert": 1600,
+        "tot_blocks": 1800,
+        "mean_b_pad": 0.35870810412682635,
+        "prop5_cov": 1.0,
+        "prop5_width": 0.8460899645288849,
+        "prop5_tot_exp": 0.19553703703703698,
+        "wb_cov": 0.9666666666666667,
+        "wb_width": 0.14058333333333323,
+        "wb_tot_exp": 0.21781018518518513
+      }
+    }
+  },
+  "safe_selection_and_criteo": {
+    "criteo_thm1_max_spend_diff": 0.0,
+    "envs": {
+      "reactive_fpa6": {
+        "alpha": 0.35,
+        "gt": {
+          "Cons-0.52": {
+            "viol": 0.22666666666666666,
+            "val": 0.12911111111111112
+          },
+          "Safe-0.60": {
+            "viol": 0.21333333333333335,
+            "val": 0.25
+          },
+          "Safe-Pacing": {
+            "viol": 0.76,
+            "val": 0.4152962962962963
+          },
+          "Aggr-Trap-0.84": {
+            "viol": 0.47555555555555556,
+            "val": 0.5919629629629629
+          },
+          "Aggr-Pacing": {
+            "viol": 0.6088888888888889,
+            "val": 0.5306666666666667
+          }
+        },
+        "b4_map": {
+          "Cons-0.52": 0.195,
+          "Safe-0.60": 0.12,
+          "Safe-Pacing": 0.165,
+          "Aggr-Trap-0.84": 0.16,
+          "Aggr-Pacing": 0.195
+        },
+        "mean_drope_ess": 188.8997584288251,
+        "exp_s4_frac": 0.14336190476190472,
+        "exp_wb_frac": 0.2516666666666667,
+        "methods": {
+          "Offline Replay (k=0)": {
+            "fcr": 1.0,
+            "abstain": 0.0,
+            "safe_val_pct": 0.0
+          },
+          "Kernel DR-OPE (Offline)": {
+            "fcr": 1.0,
+            "abstain": 0.0,
+            "safe_val_pct": 0.0
+          },
+          "HT Switchback (Hoeff CS)": {
+            "fcr": 0.0,
+            "abstain": 1.0,
+            "safe_val_pct": 0.0
+          },
+          "Suffix-k=4 (Betting CS)": {
+            "fcr": 0.0,
+            "abstain": 0.5,
+            "safe_val_pct": 43.552592592592596
+          },
+          "Suffix-k=4 (Padded +b_4)": {
+            "fcr": 0.0,
+            "abstain": 1.0,
+            "safe_val_pct": 0.0
+          },
+          "Whole-Block (Betting CS)": {
+            "fcr": 0.0,
+            "abstain": 0.5333333333333333,
+            "safe_val_pct": 41.831111111111106
+          }
+        }
+      },
+      "criteo_300k": {
+        "alpha": 0.25,
+        "gt": {
+          "Cons-0.46": {
+            "viol": 0.051111111111111114,
+            "val": 0.38842105263157894
+          },
+          "Safe-0.52": {
+            "viol": 0.12,
+            "val": 0.41345029239766085
+          },
+          "Trap-0.60": {
+            "viol": 0.28444444444444444,
+            "val": 0.4588538011695906
+          },
+          "Trap-0.66": {
+            "viol": 0.5133333333333333,
+            "val": 0.4855438596491228
+          },
+          "Aggr-Pacing": {
+            "viol": 0.9733333333333334,
+            "val": 0.5381052631578948
+          }
+        },
+        "b4_map": {
+          "Cons-0.46": 0.06,
+          "Safe-0.52": 0.09,
+          "Trap-0.60": 0.065,
+          "Trap-0.66": 0.13,
+          "Aggr-Pacing": 0.06
+        },
+        "mean_drope_ess": 211.18884966545411,
+        "exp_s4_frac": 0.14326666666666663,
+        "exp_wb_frac": 0.2511,
+        "methods": {
+          "Offline Replay (k=0)": {
+            "fcr": 0.0,
+            "abstain": 0.0,
+            "safe_val_pct": 100.0
+          },
+          "Kernel DR-OPE (Offline)": {
+            "fcr": 0.0,
+            "abstain": 0.0,
+            "safe_val_pct": 99.7982083922678
+          },
+          "HT Switchback (Hoeff CS)": {
+            "fcr": 0.0,
+            "abstain": 1.0,
+            "safe_val_pct": 0.0
+          },
+          "Suffix-k=4 (Betting CS)": {
+            "fcr": 0.0,
+            "abstain": 0.0,
+            "safe_val_pct": 95.56058462989157
+          },
+          "Suffix-k=4 (Padded +b_4)": {
+            "fcr": 0.0,
+            "abstain": 0.2,
+            "safe_val_pct": 75.15700141442717
+          },
+          "Whole-Block (Betting CS)": {
+            "fcr": 0.0,
+            "abstain": 0.0,
+            "safe_val_pct": 95.56058462989158
+          }
+        }
+      }
+    }
+  }
+}
