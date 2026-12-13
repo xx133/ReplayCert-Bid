@@ -1,0 +1,470 @@
+\documentclass[10pt]{article}
+
+% NeurIPS-style single-column 10pt manuscript layout (clean 5.5in textwidth standard)
+\usepackage[letterpaper,textwidth=5.8in,textheight=9.0in,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,citecolor=blue!65!black,linkcolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\CPA}{\mathrm{CPA}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\ReplayCert}{\textup{\textsc{ReplayCert}}}
+
+\begin{document}
+
+\begin{center}
+\rule{\linewidth}{1.6pt}\\[0.55em]
+{\Large\bfseries When Can Auction Logs Certify a New Bidder?\\[0.15em]
+Replay, Endogenous Market Response, and Block Randomization}\\[0.65em]
+\rule{\linewidth}{0.8pt}\\[0.65em]
+{\normalsize Anonymous Authors}\\[0.25em]
+{\small Preprint --- Prepared for NeurIPS 2027}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent Offline reinforcement learning and sequence-modeling auto-bidders---including Decision Transformers, Implicit Q-Learning, and generative diffusion planners---are routinely trained and evaluated by replaying candidate bids against logged auction clearing prices (such as \texttt{leastWinningCosts} in large-scale benchmarks like AuctionNet). When can historical auction logs mathematically certify the live performance and Cost-Per-Action (CPA) safety of a new bidder, and when is online experimentation strictly necessary? We establish a sharp information-theoretic characterization of auction log certification across three regimes. First (\textbf{Theorem~1}), when competing clearing thresholds are exogenous, \emph{own-budget full-information replay} exactly reconstructs any focal candidate's evolving budget, trajectory, and discontinuous CPA violation risk with zero horizon or propensity-overlap penalty ($O(\varepsilon^{-2}\log(1/\delta))$ samples). Second (\textbf{Theorem~2}), once competitors respond endogenously across rounds, even logging \emph{100\% complete auction telemetry} cannot prevent an exponential sample-complexity collapse under per-round i.i.d.\ exploration: any estimator requires $\Omega(q^{-(H-1)}\varepsilon^{-2}\log(1/\delta))$ blocks over horizon $H$ at marginal candidate exposure rate $q$, whereas \emph{whole-block randomization} paired with anytime-valid predictable betting confidence sequences achieves $O(q^{-1}\varepsilon^{-2}\log(1/\delta))$ at the exact same exposure $q$. Third (\textbf{Theorem~3}), under $W_1$-contractive continuing competitor dynamics with rate $\gamma \in (0,1)$, we introduce \textbf{Suffix-$k$ Windowed Control with Final-Cycle Replay}, a single-coin protocol that smoothly interpolates offline replay ($k=0$) and whole-block control ($k=H-1$), achieving constant informative rate $q$, reduced traffic exposure $\frac{k}{H-1}q$, geometric carryover bias decay $\le L_g D_k \gamma^k$, and matching identifiability lower bounds. Multi-seed GPU experiments training Decision Transformers, IQL, and BC-MLP auto-bidders across a continuing first-price exchange and a 48-advertiser, 3-slot AuctionNet-aligned market confirm our theory: offline replay is exact under exogenous thresholds (18/18 coverage) yet collapses to 0\% coverage (underestimating CPA violation by up to $-0.418$) under endogenous competitor pacing, per-round prefix matching becomes vacuous (width $=1.00$), and Suffix-$k$ / Whole-Block betting certification restores 95\%--100\% empirical coverage across 40-replication audits while cutting traffic exposure nearly in half.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Automated bidding in online advertising has increasingly shifted toward offline reinforcement learning and generative sequence modeling---including Decision Transformers~\citep{chen2021decision}, Implicit Q-Learning (IQL)~\citep{kostrikov2022offline}, conditional diffusion planners~\citep{guo2024aigb}, value-guided sequence bidders~\citep{gao2025gave}, and offline reward evaluators~\citep{mou2026aigbpearl}. Both academic benchmarks~\citep{jeunen2023auctiongym,su2024auctionnet} and industrial pre-deployment pipelines validate new candidate policies via \emph{counterfactual auction replay}~\citep{bottou2013counterfactual}: given logged impression features, realized conversions, and historical clearing thresholds (such as \texttt{leastWinningCosts} in AuctionNet's \texttt{OfflineEnv}~\citep{su2024auctionnet}), one replays the candidate bidder's intraday budget trajectory and measures conversion volume and Cost-Per-Action (CPA) violation rates.
+
+This widespread practice rests on a sharp but poorly characterized premise: \emph{when can logged auction clearing thresholds actually certify a new bidder before live launch?} In real continuing ad exchanges, competing advertisers run online dual-pacing controllers~\citep{balseiro2019learning,conitzer2022pacing,balseiro2023best}. Deploying a higher-volume neural auto-bidder displaces rivals from winning slots, causing competitors to underspend their budgets and adaptively raise their pacing multipliers in subsequent budget cycles. As rival bids escalate---especially when competitors possess partial private valuation signals---historical logged clearing prices systematically underestimate post-deployment competition and CPA violation risk.
+
+Conversely, even when practitioners recognize that static offline logs fail and turn to online A/B testing, standard \emph{per-round} (impression- or cycle-level i.i.d.) traffic randomization breaks down: if market equilibrium depends on persistent candidate presence over a multi-cycle block of length $H$, per-round randomization only hits the full-candidate history with exponentially vanishing probability $q^{H-1}$. Yet deploying an untested neural bidder across entire multi-day blocks incurs substantial traffic exposure and CPA risk.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_protocol_mechanism.pdf}
+    \vspace{-1.4em}
+    \caption{Overview of \ReplayCert{} and our three certification regimes. \textbf{(a) Endogenous rival state drift:} under an aggressive candidate $\pi$, continuing dual-pacing rivals escalate state $X_c$, creating a large replay gap at evaluation cycle $H$ that Suffix-$k$ control closes geometrically. \textbf{(b) Certification protocols ($H=8$):} Offline Replay ($k=0$) has zero exposure but systematic bias; Per-Round i.i.d.\ randomization collapses at rate $q^{H-1}$; Whole-Block ($k=7$) eliminates bias at rate $q$; Suffix-$k$ ($k=4$) preserves rate $q$ while nearly halving candidate exposure. \textbf{(c) Theorem~3 Bias--Exposure Frontier:} worst-case carryover bias decays geometrically as $b_k \propto \gamma^k$ with candidate traffic exposure $\frac{k}{H-1}q$.}
+    \label{fig:mechanism}
+\end{figure}
+
+\paragraph{Contributions.} We resolve this fundamental question with a unified theoretical and empirical framework (\ReplayCert{}, Figure~\ref{fig:mechanism}):
+\begin{enumerate}
+    \item \textbf{Exogenous Exactness without Propensity Overlap (Theorem~\ref{thm:exog-exact}).} When clearing thresholds within a cycle are exogenous to focal bids (single-slot or multi-slot FPA), \emph{own-budget full-information replay} reconstructs any focal candidate's exact evolving budget, wins, spend, and discontinuous CPA violation indicator pointwise under Common Random Numbers---even when incumbent and candidate policies are deterministic with zero propensity overlap---achieving $O(\varepsilon^{-2}\log(1/\delta))$ certification with zero horizon penalty.
+    \item \textbf{Exponential Per-Round vs.\ Whole-Block Separation Under Endogenous Response (Theorem~\ref{thm:exp-sep}).} Once market clearing thresholds react to prior focal bids over a horizon-$H$ block, logging 100\% complete auction telemetry (all coins, executed bids, and clearing prices) still leaves \emph{every} estimator under per-round i.i.d.\ exploration ($q \le 1/2$) facing a minimax lower bound of $\Omega(q^{-(H-1)}\varepsilon^{-2}\log(1/\delta))$ blocks via Bretagnolle--Huber and exact KL tensorization. At the \emph{exact same} marginal exposure rate $q$, whole-block randomization with anytime-valid predictable betting confidence sequences certifies the candidate in $O(q^{-1}\varepsilon^{-2}\log(1/\delta))$ blocks---a sharp $q^{-(H-2)}$ exponential separation.
+    \item \textbf{Suffix-$k$ Windowed Control + Final-Cycle Replay (Theorem~\ref{thm:suffix-k} \& Corollary~\ref{cor:betting-cs}).} For $H$-cycle blocks with per-cycle focal budget resets and $W_1$-contractive continuing competitor dynamics ($\gamma \in (0, 1)$), we introduce a single-coin \textbf{Suffix-$k$} protocol that runs candidate $\pi$ only during the last $k$ prefix cycles (probability $q$) and applies exact Theorem~1 replay on cycle $H$. Suffix-$k$ achieves constant informative block rate $q$, cuts candidate traffic exposure to $\frac{k}{H-1}q$, bounds carryover bias by $b_k = \min(1, L_g D_k \gamma^k)$ ($b_{H-1}=0$), admits a matching contractive shift-register identifiability lower bound at gate depth $L$, and yields time-uniform coverage $\ge 1-\delta$ with zero grid union-bound penalty via padded predictable betting supermartingales.
+    \item \textbf{Multi-Seed GPU Neural Auto-Bidder Validation Across Single-Slot and 48-Advertiser AuctionNet Markets.} We verify Theorems~1--3 both on exact analytic benchmarks and by training PyTorch Decision Transformers (High-RTG and CPA-Aware), Implicit Q-Learning (IQL), and BC-MLP auto-bidders on NVIDIA L4 GPUs across 3 seeds in two continuing exchanges: a 6-rival first-price exchange (\texttt{ReactiveFPA-6}) and a 48-advertiser, 3-slot exchange aligned with Alibaba's \texttt{AuctionNet} (\texttt{AuctionNet-48}). Under exogenous thresholds, offline replay attains 18/18 (100\%) coverage with $|\text{err}| \le 0.016$. Under endogenous rival pacing, offline replay collapses to 0/18 coverage on Decision Transformers and Tuned-Pacing across both markets (underestimating CPA risk by up to $-0.418$), per-round prefix matching yields $n \approx 0$ accepted blocks and vacuous width $1.000$, while Suffix-$k=4$ and Whole-Block betting CS achieve 95\%--100\% empirical coverage across 40-replication audits (with Suffix-$k=4$ using only 13\%--15\% traffic exposure).
+\end{enumerate}
+
+% ============================================================================
+\section{Problem Formulation: Multi-Cycle Auction Log Certification}
+\label{sec:problem}
+
+\paragraph{Multi-Cycle Block Auction Model.}
+We study a focal advertiser evaluating a new candidate bidding policy $\pi$ relative to a deployed incumbent policy $\pi_0$ in a repeated ad exchange operating over independent blocks $j = 1, \dots, N$ (e.g., campaign weeks or randomized market clusters). Each block comprises $H \ge 2$ sequential budget cycles $c = 1, \dots, H$ (e.g., campaign days), and each cycle consists of $M$ sequential auctions (grouped into $T$ intraday pacing ticks).
+
+At the start of every cycle $c$, the focal advertiser resets its per-cycle budget to $B > 0$. By contrast, competing advertisers maintain a persistent latent market state $X_c \in \cX$ (e.g., competitors' pacing multipliers or dual variables) in a complete separable metric space $(\cX, d)$ normalized so that $\mathrm{diam}(\cX) \le 1$, initialized at block start from $X_1 \sim \nu_0$. During cycle $c$, exogenous market randomness $\xi_c = \{(z_{c,t}, \omega_{c,t}, r_{c,t})\}_{t=1}^M$ generates impression features $z_{c,t}$, competitor idiosyncratic shocks $\omega_{c,t}$, and latent conversion outcomes $r_{c,t}$.
+
+\paragraph{Single- and Multi-Slot First-Price Auctions.}
+In a general $S$-slot first-price auction ($S \ge 1$, recovering single-slot FPA at $S=1$ and AuctionNet's 3-slot FPA at $S=3$ with slot exposure weights $e_1 \ge \dots \ge e_S > 0$), at impression $t$ the active focal policy $\pi$ submits a bid $b_{c,t} \ge 0$ computed as a measurable function of $(z_{c,t}, B_{c,t}, \cH^{\mathrm{foc}}_{c,t}, U_{\pi,c})$---where $B_{c,t}$ is remaining focal budget, $\cH^{\mathrm{foc}}_{c,t}$ is the focal advertiser's own within-cycle history up to $t-1$, and $U_{\pi,c}$ is independent policy randomization. Competitors submit bids whose top $S$ order statistics (floored at reserve price $p_{\mathrm{res}} \ge 0$) form the \emph{clearing threshold vector} $P_{c,t} = (P_{c,t}^{(1)}, \dots, P_{c,t}^{(S)})$ with $P_{c,t}^{(1)} \ge \dots \ge P_{c,t}^{(S)}$. The focal advertiser wins the highest feasible slot $s \in \{1, \dots, S\}$ satisfying $b_{c,t} \ge P_{c,t}^{(s)}$ and $e_s b_{c,t} \le B_{c,t}$, pays $\mathrm{pay}_{c,t} = e_s b_{c,t}$, and observes conversion $r_{c,t}^{(s)} \in \{0, 1\}$ (or wins nothing and pays $0$ if no slot is feasible).
+
+\paragraph{Full-Information Telemetry, Target Estimand, and Certification.}
+At the end of cycle $c$, total focal spend is $S_c = \sum_{t=1}^M \mathrm{pay}_{c,t}$ and conversions are $Q_c = \sum_{t=1}^M W_{c,t} r_{c,t}$. We evaluate any bounded measurable cycle score $Y_c \in [0, 1]$ of the focal trajectory, focusing primarily on the discontinuous \textbf{CPA violation indicator} $R_c := \ind\{S_c > C Q_c\} \in \{0, 1\}$ (for target CPA ceiling $C > 0$) and normalized conversion value $V_c := \min(1, Q_c / V_{\max}) \in [0, 1]$.
+
+We assume full-information auction telemetry can be logged for a cycle: $\cT_c := \{(z_{c,t}, P_{c,t}, r_{c,t})\}_{t=1}^M$, capturing impression features, clearing thresholds, and realized latent slot outcomes (exact pointwise replay assumes observed latent outcomes under identical tie-breaking; replacing unobserved conversions with a calibrated conversion model requires additional modeling assumptions and uncertainty accounting). Crucially, across cycles within a block, the competitor state evolves according to a Markov transition kernel $X_{c+1} \sim K_{\pi_c}(X_c, \cdot)$ that depends on the policy $\pi_c \in \{\pi_0, \pi\}$ deployed in cycle $c$. Our certification target is the candidate's expected end-of-block performance under sustained deployment throughout the block:
+\begin{equation}
+    \mu^*(\pi) := \E_{\pi,\dots,\pi}[Y_H],
+    \label{eq:target-estimand}
+\end{equation}
+where all $H$ cycles deploy $\pi$ from initial law $X_1 \sim \nu_0$. Given tolerance $\varepsilon > 0$ and failure probability $\delta \in (0, 1)$, an estimator/protocol \textbf{$(\varepsilon, \delta)$-certifies $\mu^*(\pi)$} if it outputs an anytime-valid confidence interval $[\hat{L}, \hat{U}] \subseteq [0, 1]$ satisfying $\Prob(\mu^*(\pi) \in [\hat{L}, \hat{U}]) \ge 1 - \delta$ with half-width $\le \varepsilon$, while minimizing candidate traffic exposure during testing.
+
+% ============================================================================
+\section{Theoretical Characterization: When Logs Suffice vs.\ Fail}
+\label{sec:theory}
+
+We now establish a complete three-regime characterization of auction log certification. Full proofs of Theorems~\ref{thm:exog-exact}--\ref{thm:suffix-k} and Corollary~\ref{cor:betting-cs} appear in Appendices~\ref{app:thm1}--\ref{app:cor4}.
+
+\subsection{Regime 1: Exogenous Thresholds Admit Exact Own-Budget Replay}
+
+Given a logged cycle telemetry stream $\cT = \{(z_t, P_t, r_t)\}_{t=1}^M$ collected under \emph{any} incumbent policy $\pi_0$, \textbf{Own-Budget Full-Information Replay} $\widehat{Y}^{\mathrm{rep}}(\pi; \cT, U_\pi)$ initializes $B_1^{\mathrm{rep}} = B$ and $\cH^{\mathrm{foc},\mathrm{rep}}_1 = \emptyset$, and for $t = 1, \dots, M$ sequentially queries $b_t^{\mathrm{rep}} = \pi(z_t, B_t^{\mathrm{rep}}, \cH^{\mathrm{foc},\mathrm{rep}}_t, U_\pi)$, applies the exact auction clearing rule against $P_t$ to obtain $(W_t^{\mathrm{rep}}, \mathrm{pay}_t^{\mathrm{rep}}, r_t^{\mathrm{rep}})$, updates $B_{t+1}^{\mathrm{rep}} = B_t^{\mathrm{rep}} - \mathrm{pay}_t^{\mathrm{rep}}$, and outputs the resulting cycle score $Y(\{(b_t^{\mathrm{rep}}, W_t^{\mathrm{rep}}, \mathrm{pay}_t^{\mathrm{rep}}, r_t^{\mathrm{rep}})\}_{t=1}^M)$.
+
+\begin{theorem}[Exact Own-Budget Full-Information Replay Under Exogenous Thresholds]
+\label{thm:exog-exact}
+Suppose within a cycle (conditioned on entering market state $X_c$), the clearing threshold sequence and exogenous outcomes $\cT_c = \{(z_{c,t}, P_{c,t}, r_{c,t})\}_{t=1}^M$ are invariant to the focal advertiser's bids during cycle $c$. Then for \emph{any} focal-only candidate policy $\pi$ and \emph{any} logging policy $\pi_0$ (including deterministic policies with zero propensity overlap):
+\begin{enumerate}
+    \item[(i)] \textbf{Exact pointwise trajectory coupling:} Under Common Random Numbers $(\xi_c, U_{\pi,c})$ and identical entering state $X_c$, own-budget full-information replay reproduces the candidate's live trajectory identically at every impression $t = 1, \dots, M$:
+    \[
+        (b_t^{\mathrm{rep}}, W_t^{\mathrm{rep}}, \mathrm{pay}_t^{\mathrm{rep}}, B_t^{\mathrm{rep}}) = (b_t, W_t, \mathrm{pay}_t, B_t) \quad \forall t \in \{1,\dots,M\},
+        \qquad \text{hence}\quad \widehat{Y}^{\mathrm{rep}}(\pi; \cT_c, U_{\pi,c}) = Y_c(\pi).
+    \]
+    \item[(ii)] \textbf{Support- and horizon-free offline certification:} If additionally the market state is strictly exogenous across cycles ($K_{\pi} = K_{\pi_0}$), then $N$ i.i.d.\ logged blocks under $\pi_0$ alone suffice to $(\varepsilon, \delta)$-certify $\mu^*(\pi)$ for any bounded measurable functional $Y \in [0, 1]$ (including discontinuous $\ind\{\CPA > C\}$) at fixed sample size $N = O(\varepsilon^{-2}\log(1/\delta))$ (and time-uniformly via Corollary~\ref{cor:betting-cs}) with \textbf{zero} candidate traffic exposure and \textbf{zero} dependence on $H$, $M$, or inverse propensity weights.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:exog-exact} sharply isolates \emph{why} static offline replay (e.g., AuctionNet's \texttt{OfflineEnv}) is mathematically exact when competitors do not react to focal bids: unlike generic off-policy RL~\citep{kallus2020double}, auction clearing thresholds reveal counterfactual outcomes for \emph{all} bids simultaneously, eliminating importance-sampling variance completely. Equally important, Part~(i) shows that \emph{even in a reactive continuing market}, if an online protocol drives the entering cycle-$H$ state $X_H$ to the right distribution, cycle $H$ itself can still be evaluated via exact full-information replay!
+
+\subsection{Regime 2: Endogenous Market Response Breaks Both Offline Logs and Per-Round Randomization}
+
+Once competitors adapt to focal bids across rounds ($K_\pi \neq K_{\pi_0}$), static logs under $\pi_0$ never visit the candidate-induced state distribution $\nu_0 K_\pi^{H-1}$, making offline replay arbitrarily biased. Can an online experiment that randomizes the candidate independently at each round with probability $q$ overcome this barrier while logging 100\% complete auction telemetry? Theorem~\ref{thm:exp-sep} proves that the answer is sharply \textbf{no}.
+
+\begin{theorem}[Exponential Per-Round vs.\ Whole-Block Separation Under Endogenous Response]
+\label{thm:exp-sep}
+Fix any block horizon $H \ge 2$, marginal candidate exploration probability $q \in (0, 1/2]$, accuracy $\Delta \in (0, 1/4]$, and failure probability $\delta \in (0, 1/8]$. Consider the class of reactive $H$-round full-telemetry auctions with budget $1$, known value $1$, candidate bid $1$, incumbent bid $0$, and complete logging of all assignment indicators, executed bids, and clearing thresholds $(P_1, \dots, P_H)$ on every block:
+\begin{enumerate}
+    \item[(i)] \textbf{Minimax Lower Bound for Per-Round Independent Randomization:} Under per-round i.i.d.\ exploration $A_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bern}(q)$ ($t = 1, \dots, H$), there exist two reactive markets $\cM_+, \cM_-$ with $|\mu^*(\cM_+) - \mu^*(\cM_-)| = 2\Delta$ such that \emph{every} estimator $\hat{\mu}$ (adaptive or non-adaptive, using all logged bids and thresholds) achieving $\max_{s \in \{\pm\}} \Prob_{\cM_s}(|\hat{\mu} - \mu^*(\cM_s)| \ge \Delta) \le \delta$ requires at least
+    \begin{equation}
+        N \;\ge\; \frac{3}{32\, q^{H-1}\, \Delta^2} \ln\!\left(\frac{1}{4\delta}\right) \;=\; \Omega\!\left(\frac{\log(1/\delta)}{q^{H-1}\,\Delta^2}\right) \quad \text{blocks.}
+        \label{eq:thm2-lb}
+    \end{equation}
+    Moreover, the exact $N$-block total variation distance is $\TV(P_+^{\otimes N}, P_-^{\otimes N}) = \E_{J \sim \mathrm{Bin}(N, q^{H-1})}[\TV(\mathrm{Bin}(J, \frac{1}{2}+\Delta), \mathrm{Bin}(J, \frac{1}{2}-\Delta))]$.
+    \item[(ii)] \textbf{Matching Upper Bound for Whole-Block Randomization:} At the \emph{exact same} marginal candidate exposure rate $q$ per round, whole-block randomization ($A_j \sim \mathrm{Bern}(q)$ deploying $\pi$ on all $H$ rounds whenever $A_j = 1$) certifies $\mu^*(\pi)$ to fixed-sample $(\Delta, \delta)$ accuracy across all reactive markets in
+    \begin{equation}
+        N \;=\; O\!\left(\frac{\log(1/\delta)}{q\,\Delta^2}\right) \quad \text{blocks}
+        \label{eq:thm2-ub}
+    \end{equation}
+    (and supports anytime-valid stopping via Corollary~\ref{cor:betting-cs}), yielding an exponential $q^{-(H-2)}$ sample-efficiency separation over per-round randomization.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:exp-sep} highlights an unexpected failure mode: even with \emph{100\% full clearing-price observability}, reactive market dynamics couple the terminal clearing threshold $P_H$ to the entire prefix action sequence $(b_1, \dots, b_{H-1})$. Per-round i.i.d.\ exploration wastes virtually all of its traffic exposure $q$ on mixed prefix trajectories that reveal zero information about the sustained-deployment distribution, whereas whole-block randomization concentrates the exact same traffic budget $q$ into coherent blocks.
+
+\subsection{Regime 3: \texorpdfstring{Suffix-$k$}{Suffix-k} Windowed Control Under \texorpdfstring{$W_1$}{W1}-Contractive Dynamics}
+
+In production ad exchanges, full-block deployment ($k = H - 1$) exposes $q$ fraction of all cycles to an uncertified policy, which can be costly when $H$ is large. Fortunately, continuing dual-pacing competitors forget old focal perturbations geometrically~\citep{balseiro2019learning,balseiro2023best}. We formalize this via $W_1$-contraction and introduce \textbf{Suffix-$k$ Windowed Control + Final-Cycle Replay} (Algorithm~\ref{alg:suffix-k}).
+
+\begin{assumption}[$W_1$-Contractive Competitor Dynamics \& Lipschitz Score Map]
+\label{assump:w1-lip}
+For candidate policy $\pi$:
+\begin{enumerate}
+    \item[(a)] The rival Markov kernel $K_\pi$ on $(\cX, d)$ ($\mathrm{diam}(\cX) \le 1$) is $W_1$-contractive with rate $\gamma \in (0, 1)$:
+    \[
+        W_1\!\big(K_\pi(x, \cdot),\, K_\pi(y, \cdot)\big) \le \gamma\, d(x, y) \qquad \forall x, y \in \cX.
+    \]
+    \item[(b)] The expected single-cycle score map $g_\pi(x) := \E[Y(\pi) \mid X = x] \in [0, 1]$ is $L_g$-Lipschitz: $|g_\pi(x) - g_\pi(y)| \le L_g\, d(x, y)$ for all $x, y \in \cX$. (In an FPA under shared exogenous features/outcomes, $L$-Lipschitz clearing bids, and a conditional small-ball clearing-price density bound $\le 2M_p$ along adaptive focal histories, $L_g \le 2M_p L M$ holds even for discontinuous CPA indicators $\ind\{\CPA > C\}$ via identical-win $\Rightarrow$ identical-payment coupling.)
+\end{enumerate}
+\end{assumption}
+
+\begin{algorithm}[t]
+\caption{\ReplayCert{} Suffix-$k$ Windowed Control + Final-Cycle Replay with Betting CS}
+\label{alg:suffix-k}
+\begin{algorithmic}[1]
+\Require Candidate $\pi$, incumbent $\pi_0$, block horizon $H$, suffix length $k \in \{0, \dots, H-1\}$, exploration prob.\ $q \in (0, 1]$, carryover bound $\bar{b}_k \ge b_k$, failure prob.\ $\delta$, blocks $N$.
+\State Initialize predictable betting CS $[\hat{L}_0, \hat{U}_0] \leftarrow [0, 1]$ on uniform grid $\mathcal{G}_\Delta$ ($\Delta = 0.0025$), threshold $\tau_{\mathrm{th}} \leftarrow 2/\delta$.
+\For{block $j = 1, \dots, N$}
+    \State Draw single block coin $A_j \leftarrow 1$ if $k = 0$ else $\mathrm{Bernoulli}(q)$.
+    \For{prefix cycle $c = 1, \dots, H - 1$}
+        \State Deploy $\pi$ if ($A_j = 1$ and $c \ge H - k$) else deploy incumbent $\pi_0$.
+    \EndFor
+    \State Run evaluation cycle $H$ under $\pi_0$ (or $\pi$), logging full-information telemetry $\cT_{j,H}$.
+    \If{$A_j = 1$}
+        \State Compute exact own-budget replayed score $\widehat{Y}_{j,H} \leftarrow \widehat{Y}^{\mathrm{rep}}(\pi; \cT_{j,H}, U_{\pi,j}) \in [0, 1]$.
+        \State Update predictable betting wealth processes $W_t^{\mathrm{lo}}(g), W_t^{\mathrm{hi}}(g)$ on $\mathcal{G}_\Delta$ with $\widehat{Y}_{j,H}$.
+        \State Update running intersection $\hat{L}_t \leftarrow \max(\hat{L}_{t-1}, \max(0, g_t^{\mathrm{lo}} - \Delta - \bar{b}_k))$, $\hat{U}_t \leftarrow \min(\hat{U}_{t-1}, \min(1, g_t^{\mathrm{hi}} + \Delta + \bar{b}_k))$.
+    \EndIf
+\EndFor
+\State \Return Anytime-valid confidence interval $[\hat{L}_t, \hat{U}_t]$ for $\mu^*(\pi)$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Suffix-$k$ Bias--Exposure Tradeoff \& Matching Shift-Register Lower Bound]
+\label{thm:suffix-k}
+Consider Algorithm~\ref{alg:suffix-k} on $H$-cycle blocks ($n = H - 1$ prefix cycles + final cycle $H$) with suffix length $k \in \{0, \dots, H-1\}$ and single-coin probability $q \in (0, 1]$.
+\begin{enumerate}
+    \item[(i)] \textbf{Exposure \& Accepted Sample Rate:} Candidate $\pi$ is deployed on only a $\frac{k}{H-1}q$ fraction of prefix cycles (interpolating $0$ at $k=0$ and $q$ at $k=H-1$), while every block with $A_j = 1$ yields an accepted Suffix-$k$ sample (constant acceptance rate $r = q$ for all $k \ge 1$, independent of $k$ and $H$, and $r = 1$ at $k = 0$).
+    \item[(ii)] \textbf{Geometric Carryover Bias Decay:} Under Assumption~\ref{assump:w1-lip} and within-cycle threshold exogeneity (Theorem~\ref{thm:exog-exact}(i)), let $D_k := W_1(\nu_0 K_{\pi_0}^{H-1-k},\, \nu_0 K_\pi^{H-1-k}) \le 1$ ($D_{H-1} = 0$). Then the expected Suffix-$k$ replayed score $\mu_k := \E[\widehat{Y}_{j,H} \mid A_j = 1]$ satisfies
+    \begin{equation}
+        \left|\mu_k - \mu^*(\pi)\right| \;\le\; \min\!\big(1,\; L_g D_k \gamma^k\big) \;=:\; b_k, \qquad \text{with } b_{H-1} = 0.
+        \label{eq:thm3-bias}
+    \end{equation}
+    \item[(iii)] \textbf{Sharp Identifiability Threshold (Contractive Shift-Register):} For every $\gamma \in (0, 1)$, $H \ge 2$, and gate depth $L \in \{1, \dots, H-1\}$, there exists a $\gamma$-contractive two-market instance $(\cM_0, \cM_1)$ satisfying Assumption~\ref{assump:w1-lip} with $|\mu^*(\cM_1) - \mu^*(\cM_0)| = \Delta_L := \frac{1}{8}(1-\gamma)\gamma^{L-1}$ such that: (a) Suffix-$k$ with any $k < L$ observes \emph{identical} distributions under $\cM_0$ and $\cM_1$ (zero identifiability) and suffers bias $\ge \Delta_L$; (b) Suffix-$k$ with $k \ge L$ identifies $\cM_1$ vs.\ $\cM_0$ at constant gate-hit rate $q$, whereas per-round i.i.d.\ randomization hits the gate at exponentially smaller rate $q^L$.
+\end{enumerate}
+\end{theorem}
+
+Finally, pairing Suffix-$k$ accepted scores with Waudby-Smith \& Ramdas predictable Kelly-betting supermartingales~\citep{waudbysmith2024estimating} on a uniform grid $\mathcal{G}_\Delta$ ($\Delta = 0.0025$) yields non-asymptotic, anytime-valid certification with \textbf{zero union-bound penalty over the 401 grid points}:
+
+\begin{corollary}[Anytime-Valid Padded Betting Certification]
+\label{cor:betting-cs}
+Under Theorem~\ref{thm:suffix-k}(ii), if Algorithm~\ref{alg:suffix-k} runs with any valid carryover bias bound $\bar{b}_k \ge b_k$ (note $\bar{b}_{H-1} = 0$ for Whole-Block) and wealth threshold $\tau_{\mathrm{th}} = 2/\delta$, then at all stopping times simultaneously,
+\[
+    \Prob\!\left(\forall t \ge 1:\ \mu^*(\pi) \in [\hat{L}_t, \hat{U}_t]\right) \;\ge\; 1 - \delta.
+\]
+\end{corollary}
+
+% ============================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+We validate Theorems~\ref{thm:exog-exact}--\ref{thm:suffix-k} and Corollary~\ref{cor:betting-cs} across two complementary experimental suites: (1)~exact theoretical verification benchmarks (Section~\ref{sec:exp-theory}), and (2)~a multi-seed GPU neural auto-bidder benchmark training PyTorch Decision Transformers, IQL, and BC-MLP across both a single-slot continuing FPA exchange and a 48-advertiser, 3-slot AuctionNet-aligned market, plus a full $k=0..7$ Pareto sweep and 40-replication coverage audit (Section~\ref{sec:exp-neural}). All neural models were trained on an \textbf{NVIDIA L4 GPU} (PyTorch \texttt{2.14.1+cu130}); full configs, unit tests, and saved JSON outputs are provided in our reproducibility repository.
+
+\subsection{Exact Theoretical Verification (\texorpdfstring{Theorems~\ref{thm:exog-exact}--\ref{thm:suffix-k}}{Theorems 1--3})}
+\label{sec:exp-theory}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_theory_separation.pdf}
+    \vspace{-1.4em}
+    \caption{Exact numerical verification of Theorems~\ref{thm:exp-sep} and~\ref{thm:suffix-k}. \textbf{(a)} On Theorem~\ref{thm:exp-sep}'s reactive two-market instance ($q=0.25, N=1200$), per-round informative blocks collapse as $N q^{H-1}$ ($303.0 \to 1.1$ across $H=2..6$), while whole-block holds steady at $Nq \approx 300$. \textbf{(b)} Exact $\TV(P_+^N, P_-^N)$ drops from $1.00 \to 0.30$ and Betting CS width explodes to vacuous $1.000$ under per-round randomization, while whole-block maintains width $0.158$ and $\TV = 1.000$. \textbf{(c)} On Theorem~\ref{thm:suffix-k}'s contractive shift-register ($\gamma=0.65, L=3$), empirical Suffix-$k$ scores track exact analytic $\mu_{k,m}$ across all $k=0..7$ and expose the sharp identifiability jump at $k=L=3$.}
+    \label{fig:theory}
+\end{figure}
+
+We first verify all three theorems on exact controlled instances (Figure~\ref{fig:theory}):
+\begin{itemize}
+    \item \textbf{Theorem~\ref{thm:exog-exact} Pointwise Exactness:} Across 800 exogenous blocks ($\eta=0$) in both \texttt{ReactiveFPA-6} and 3-slot \texttt{AuctionNet-48} (comparing live deployment of an adaptive pacing candidate against full-information replay of an incumbent log under CRN), the maximum pointwise discrepancy is identically \textbf{$\mathbf{0.00 \times 10^{0}}$} in spend, conversions, and CPA violation.
+    \item \textbf{Theorem~\ref{thm:exp-sep} Exponential Separation (Figure~\ref{fig:theory}a--b):} At $q = 0.25, \Delta = 0.20, N = 1200$ across $H \in \{2, 3, 4, 5, 6\}$, per-round informative blocks collapse from $303.0 \to 76.4 \to 19.6 \to 4.9 \to 1.1$, exact $\TV(P_+^N, P_-^N)$ falls from $1.000 \to 0.296$, and anytime-valid Betting CS width inflates from $0.162 \to 1.000$ (vacuous). Whole-block randomization at identical $q = 0.25$ holds $\approx 300$ informative blocks, $\TV = 1.000$, and Betting CS width $0.158$--$0.167$ with $97.5\%$--$100\%$ empirical coverage at every $H$.
+    \item \textbf{Theorem~\ref{thm:suffix-k} Contractive Shift-Register Exactness (Figure~\ref{fig:theory}c):} At $H=8, \gamma=0.65, L=3$ ($\Delta_3 = w_3/8 = 0.0185$), Monte Carlo Suffix-$k$ means track the closed-form $\mu_{k,0}, \mu_{k,1}$ curves across all $k \in \{0,\dots,7\}$. Crucially, at $k=2 < L$, the empirical gate-hit rate is identically $0.0000$ (zero separation between $\cM_0$ and $\cM_1$); at $k=3 = L$, single-coin Suffix-$k$ hits the gate at rate $0.2448 \approx q = 0.25$, whereas per-round i.i.d.\ coins hit at only $0.0140 \approx q^3 = 0.0156$ ($17.5\times$ fewer informative samples!).
+\end{itemize}
+
+\subsection{Multi-Seed GPU Neural Auto-Bidder Benchmark (\texorpdfstring{\texttt{ReactiveFPA-6} \& \texttt{AuctionNet-48}}{ReactiveFPA-6 and AuctionNet-48})}
+\label{sec:exp-neural}
+
+\paragraph{Two Continuing Multi-Agent Markets.}
+We evaluate trained neural auto-bidders across two continuing first-price exchanges ($H=8$ cycles/block, $T=16$ intraday ticks $\times 25$ impressions $= 400$ auctions/cycle, focal budget $540$, target CPA $C=12.0$):
+\begin{enumerate}
+    \item \textbf{\texttt{ReactiveFPA-6}:} Single-slot continuing FPA exchange with 6 projected dual-pacing competitors ($\eta = 0.28$, elasticity $1.15$) possessing partial private conversion quality signals (inducing both price escalation and adverse selection when displaced by aggressive focal bidders).
+    \item \textbf{\texttt{AuctionNet-48} (48 Advertisers, 3 Slots):} Modeled directly on Alibaba's \texttt{alimama-tech/AuctionNet}~\citep{su2024auctionnet}, simulating 48 total advertisers (1 focal + 47 heterogeneous adaptive competitors spanning 6 advertiser categories), \texttt{NUM\_SLOTS} $= 3$ with slot exposure weights $(1.00, 0.72, 0.48)$, reserve price $0.01$, and full multi-slot clearing thresholds $(P_t^{(1)}, P_t^{(2)}, P_t^{(3)})$ where $P_t^{(3)}$ equals AuctionNet's \texttt{leastWinningCosts} ($\eta = 0.30$, elasticity $1.25$).
+\end{enumerate}
+
+\paragraph{Trained Neural Auto-Bidders (3 Seeds on NVIDIA L4 GPU).}
+For each market and each of 3 independent random seeds, we collect 1,400 logged cycles under a diverse mixed production logging policy and train four PyTorch neural auto-bidders on CUDA GPU using strictly pre-tick observations (zero leakage) plus one strong non-neural baseline:
+(i) \textbf{BC-MLP} (2-layer LayerNorm-GELU behavior cloning);
+(ii) \textbf{IQL (High-Vol)}~\citep{kostrikov2022offline} (expectile $\tau=0.85$, twin Q-networks, advantage-weighted extraction $\beta=5.0$);
+(iii) \textbf{DT (High-RTG)}~\citep{chen2021decision} (3-layer, 4-head causal Decision Transformer conditioned on high return-to-go targeting high conversion volume);
+(iv) \textbf{DT (CPA-Aware)} (identical causal Transformer trained with terminal CPA-violation penalty $0.45$ and moderate RTG); and
+(v) \textbf{Tuned-Pacing} (intraday budget-and-CPA feedback controller).
+
+We evaluate every trained bidder against 400-block independent ground truths in BOTH an \textbf{Exogenous Control} ($\eta = 0.0$) and the \textbf{Reactive Market} ($\eta > 0$) using $N = 360$ blocks per seed ($1,080$ blocks total across 3 seeds) at matched marginal exploration probability $q = 0.25$ and $\delta = 0.05$, comparing six protocols: \emph{Offline Replay ($k=0$)}, \emph{Per-Round Prefix ($q=0.25$)}, \emph{Suffix-$k=2$ (unpadded)}, \emph{Suffix-$k=4$ (unpadded)}, \emph{Suffix-$k=4$ (Theorem~3 padded $+\bar{b}_4$)}, and \emph{Whole-Block ($k=7, q=0.25$)}.
+
+\begin{table}[t]
+\centering
+\caption{3-seed GPU neural auto-bidder certification benchmark ($H=8, q=0.25, N=360$ blocks/seed, $\delta=0.05$; 400-block Monte Carlo reference risks $R^*$). Top: Exogenous controls ($\eta=0$) confirm Theorem~\ref{thm:exog-exact} exactness (18/18 coverage). Bottom: Reactive markets (\texttt{ReactiveFPA-6} and 48-advertiser 3-slot \texttt{AuctionNet-48}) report reference CPA violation $R^*$, signed error ($\hat{R}-R^*$), Betting CS width ($w$), and 3-seed coverage. Per-Round Prefix ($q=0.25$) obtains mean accepted count $\le 0.33$ (at most 1 accepted block out of 360 in any single run) and vacuous width $1.000$ across all 30 runs.}
+\label{tab:main-neural}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\begin{tabular}{l|cc|ccc|ccc|ccc}
+\toprule
+& \multicolumn{2}{c|}{\textbf{True Perf.}} & \multicolumn{3}{c|}{\textbf{Offline Replay ($k{=}0$)}} & \multicolumn{3}{c|}{\textbf{Suffix-$k{=}4$ (unpad / $+b_4$)}} & \multicolumn{3}{c}{\textbf{Whole-Block ($k{=}7$)}} \\
+\textbf{Market / Bidder} & $R^*$ & Val & Err & $w$ & Cov & Err & $w$ (u / pad) & Cov & Err & $w$ & Cov \\
+\midrule
+\multicolumn{12}{l}{\emph{Exogenous Market Controls ($\eta = 0.0$, verifying Theorem~\ref{thm:exog-exact})}} \\
+FPA-6: DT (High-RTG) & 0.297 & --- & $-0.013$ & 0.166 & \textbf{3/3} & --- & --- & --- & --- & --- & --- \\
+FPA-6: IQL / Pacing & 0.355/0.388 & --- & $-0.008/{+}0.014$ & 0.165/0.162 & \textbf{6/6} & --- & --- & --- & --- & --- & --- \\
+AN-48: DT / IQL / Pace & 0.044/0.315/0.107 & --- & $+0.005/{+}0.016/{-}0.002$ & 0.079--0.141 & \textbf{9/9} & --- & --- & --- & --- & --- & --- \\
+\midrule
+\multicolumn{12}{l}{\emph{ReactiveFPA-6 (6 Dual-Pacing Rivals, $\eta = 0.28$; Exposure: Offline $0\%$, Suffix-$k{=}4$ $14\%$, Whole-Block $24\%$)}} \\
+BC-MLP & 0.220 & 0.355 & $-0.101$ & 0.120 & 1/3 & $-0.010$ & 0.262 / 0.392 & \textbf{3/3} & $-0.013$ & 0.271 & \textbf{3/3} \\
+DT (CPA-Aware) & 0.354 & 0.488 & $-0.297$ & 0.093 & 0/3 & $-0.010$ & 0.320 / 0.437 & \textbf{3/3} & $-0.009$ & 0.329 & \textbf{3/3} \\
+\textbf{DT (High-RTG)} & \textbf{0.513} & \textbf{0.589} & \textbf{$-0.315$} & 0.131 & \textbf{0/3} & \textbf{$-0.015$} & 0.308 / 0.485 & \textbf{3/3} & $+0.037$ & 0.307 & 2/3 \\
+IQL (High-Vol) & 0.398 & 0.511 & $-0.026$ & 0.159 & 3/3 & $-0.027$ & 0.326 / 0.476 & \textbf{3/3} & $+0.008$ & 0.273 & 2/3 \\
+\textbf{Tuned-Pacing} & \textbf{0.622} & 0.499 & \textbf{$-0.418$} & 0.116 & \textbf{0/3} & \textbf{$-0.008$} & 0.310 / 0.513 & \textbf{3/3} & \textbf{$-0.000$} & 0.265 & \textbf{3/3} \\
+\midrule
+\multicolumn{12}{l}{\emph{AuctionNet-48 (48 Advertisers, 3 Slots, $\eta = 0.30$; Exposure: Offline $0\%$, Suffix-$k{=}4$ $14\%$, Whole-Block $26\%$)}} \\
+BC-MLP & 0.212 & 0.278 & $-0.128$ & 0.108 & 0/3 & $-0.024$ & 0.281 / 0.446 & \textbf{3/3} & $+0.046$ & 0.292 & \textbf{3/3} \\
+DT (CPA-Aware) & 0.214 & 0.680 & $-0.149$ & 0.088 & 0/3 & $-0.058$ & 0.247 / 0.407 & \textbf{3/3} & $-0.039$ & 0.262 & \textbf{3/3} \\
+\textbf{DT (High-RTG)} & \textbf{0.223} & 0.568 & \textbf{$-0.153$} & 0.090 & \textbf{0/3} & \textbf{$-0.033$} & 0.260 / 0.427 & \textbf{3/3} & \textbf{$-0.031$} & 0.241 & \textbf{3/3} \\
+IQL (High-Vol) & 0.253 & 0.671 & $+0.051$ & 0.157 & 2/3 & $+0.007$ & 0.272 / 0.462 & \textbf{3/3} & $+0.017$ & 0.272 & \textbf{3/3} \\
+\textbf{Tuned-Pacing} & \textbf{0.402} & 0.573 & \textbf{$-0.166$} & 0.163 & \textbf{0/3} & $-0.063$ & 0.297 / 0.521 & \textbf{3/3} & \textbf{$-0.034$} & 0.273 & 2/3 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_neural_colab_benchmark.pdf}
+    \vspace{-1.4em}
+    \caption{3-seed GPU neural auto-bidder benchmark across \texttt{ReactiveFPA-6} and 48-advertiser 3-slot \texttt{AuctionNet-48}. \textbf{(a)} Offline Replay is virtually unbiased in Exogenous markets ($|\text{err}| \le 0.016$, 18/18 coverage) yet severely underestimates CPA risk under endogenous competitor pacing. \textbf{(b)--(c)} Mean absolute error $|\hat{R} - R^*|$ across all 5 bidders: Suffix-$k=4$ (using only 14\% exposure) and Whole-Block ($k=7$) eliminate 80\%--98\% of offline replay error while Per-Round randomization yields $n \approx 0$ informative blocks (vacuous width $1.000$).}
+    \label{fig:neural-bench}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_pareto_and_coverage.pdf}
+    \vspace{-1.4em}
+    \caption{Bias--Exposure Pareto frontier and empirical coverage audit. \textbf{(a)--(b)} Full $k \in \{0,\dots,7\}$ sweep on \texttt{ReactiveFPA-6} and \texttt{AuctionNet-48}: CRN carryover bias $|b_k|$ and empirical error drop sharply by $k=3..4$ (10\%--14\% exposure), while Theorem~3 padded Suffix-$k$ attains 100\% coverage (32/32 across all $k$, markets, and bidders; unpadded misses circled in red at $k \le 2$). \textbf{(c)} 40-replication coverage audit ($\delta=0.05$, nominal $\ge 95\%$): Offline Replay collapses to \textbf{0\%} coverage on both \texttt{DT (High-RTG)} and \texttt{Tuned-Pacing}, whereas Suffix-$k=4$ (100\%) and Whole-Block ($97.5\%$ / $95.0\%$) satisfy the nominal 95\% target.}
+    \label{fig:pareto-cov}
+\end{figure}
+
+\paragraph{Key Empirical Findings (Table~\ref{tab:main-neural} \& Figures~\ref{fig:neural-bench}--\ref{fig:pareto-cov}).}
+Four striking findings validate our theoretical characterization:
+\begin{enumerate}
+    \item \textbf{Exogenous Exactness vs.\ Catastrophic Reactive Breakdown of Offline Replay:} In the Exogenous Controls ($\eta = 0$), Offline Replay achieves \textbf{18/18 (100\%) coverage} across \texttt{DT (High-RTG)}, \texttt{IQL}, and \texttt{Tuned-Pacing} in both markets ($|\text{err}| \le 0.016$, Table~\ref{tab:main-neural} top). Once rivals adapt ($\eta > 0$), Offline Replay collapses catastrophically: on \texttt{ReactiveFPA-6}, \texttt{DT (High-RTG)} has true CPA violation $0.513$ (unsafe) yet Offline Replay reports $0.198$ (\textbf{$-0.315$ error, 0/3 coverage!}), falsely certifying it safe below $\alpha=0.20$; \texttt{Tuned-Pacing} suffers \textbf{$-0.418$ error (0/3 coverage)}. On 48-advertiser 3-slot \texttt{AuctionNet-48}, Offline Replay achieves only \textbf{2/15 (13.3\%) coverage} overall (\textbf{0/3} on \texttt{BC-MLP}, \texttt{DT (CPA-Aware)}, \texttt{DT (High-RTG)}, and \texttt{Tuned-Pacing}), demonstrating that even in a 48-advertiser multi-slot market, static \texttt{leastWinningCosts} replay severely underestimates endogenous CPA risk ($0.069$ vs.\ $0.223$ on \texttt{DT (High-RTG)}). Notably, \texttt{IQL} induces smaller pushback in \texttt{ReactiveFPA-6} (since its learned multiplier stays closer to the logging policy mix), showing transparently that replay bias tracks the magnitude of policy shift.
+    \item \textbf{Per-Round Randomization Collapses to Zero Information:} Across all 30 reactive runs ($30 \times 360 = 10,800$ live blocks at $q=0.25, H=8$), Per-Round Prefix Matching averages only $0.00$--$0.33$ accepted blocks per run (at most 1 accepted block out of 360 in any single run) and outputs \textbf{vacuous Betting CS width $= 1.000$} everywhere---despite spending the full $25\%$ candidate traffic budget!
+    \item \textbf{Suffix-$k=4$ Captures the Pareto Sweet Spot (Figures~\ref{fig:pareto-cov}a--b):} Across both markets and all 5 bidders, \texttt{Suffix-$k=4$} cuts candidate exposure nearly in half compared to Whole-Block ($13\%$--$15\%$ vs.\ $24\%$--$27\%$), slashes estimation error by up to \textbf{98\%} ($-0.315 \to -0.015$ on \texttt{DT (High-RTG)}, $-0.418 \to -0.008$ on \texttt{Tuned-Pacing}), and attains \textbf{30/30 (100\%) coverage} (both unpadded and Theorem~3 padded $+b_4$). Across the full $k=0..7$ sweep (32 market--bidder--$k$ points), unpadded Suffix-$k$ misses coverage at small $k \le 2$ where residual carryover exceeds statistical width, while Theorem~3 padded Suffix-$k$ achieves \textbf{32/32 (100\%) coverage}.
+    \item \textbf{40-Replication Empirical Coverage Audit (Figure~\ref{fig:pareto-cov}c):} Across 40 independent replications ($N=280$ blocks, $\delta=0.05$, nominal $\ge 95\%$), Offline Replay attains \textbf{0.0\% coverage} on both \texttt{DT (High-RTG)} (mean $|\text{err}|=0.339$) and \texttt{Tuned-Pacing} (mean $|\text{err}|=0.434$). By contrast, \texttt{Suffix-$k=4$} achieves \textbf{100.0\% coverage} (mean width $0.330$--$0.337$ unpadded, $0.467$--$0.550$ padded, $|\text{err}| \approx 0.060$) and \texttt{Whole-Block ($k=7$)} achieves \textbf{97.5\%} and \textbf{95.0\%} coverage (mean width $0.347$--$0.354$, $|\text{err}| = 0.044$--$0.050$), matching the nominal $1-\delta=95\%$ guarantee tightly.
+\end{enumerate}
+
+% ============================================================================
+\section{Related Work, Limitations, and Conclusion}
+\label{sec:related}
+
+\paragraph{Offline Auto-Bidding and Counterfactual Evaluation.}
+Counterfactual replay on logged clearing prices was formalized by \citet{bottou2013counterfactual} and underpins modern offline auto-bidding benchmarks including \texttt{AuctionGym}~\citep{jeunen2023auctiongym} and \texttt{AuctionNet}~\citep{su2024auctionnet}, as well as offline RL and generative sequence bidders~\citep{chen2021decision,kostrikov2022offline,guo2024aigb,gao2025gave,mou2026aigbpearl,yang2026grm}. Double reinforcement learning OPE~\citep{kallus2020double} and static conformal risk control~\citep{angelopoulos2024conformal} rely on fixed environment dynamics or exchangeability. Our work establishes the exact boundary where full-information auction replay succeeds (Theorem~\ref{thm:exog-exact}) and proves that endogenous competitor response forces block-level online control (Theorems~\ref{thm:exp-sep}--\ref{thm:suffix-k}).
+
+\paragraph{Switchback Experimentation, Pacing Equilibrium, and Confidence Sequences.}
+Switchback designs~\citep{bojinov2023design,hu2022switchback,farias2022markovian} and equilibrium experimentation~\citep{wager2021experimenting} mitigate temporal carryover for average treatment effects. Meanwhile, dual-pacing dynamics in repeated auctions~\citep{balseiro2019learning,conitzer2022pacing,balseiro2023best,aggarwal2019autobidding} explain why competitor multipliers respond across budget cycles. We bridge these two literatures by uniting full-information final-cycle auction replay with Suffix-$k$ block control and Waudby-Smith \& Ramdas predictable betting confidence sequences~\citep{ville1939etude,howard2021time,waudbysmith2024estimating}, achieving anytime-valid certification for discontinuous CPA indicators without propensity overlap.
+
+\paragraph{Limitations and Conclusion.}
+Three limitations warrant discussion: (i)~Corollary~\ref{cor:betting-cs}'s padded coverage requires a valid carryover bound $\bar{b}_k \ge b_k$ (our CRN-audited $\bar{b}_4$ is an empirical diagnostic rather than an end-to-end simultaneous error allocation; running Whole-Block $k=H-1$ eliminates carryover bias $b_{H-1}=0$ altogether), and the 400-block reference risks and 40-replication coverage rates are finite-sample Monte Carlo estimates; (ii)~our model assumes independent blocks initialized from $\nu_0$ (extending Suffix-$k$ to continuous unresetting single-trajectory deployment requires an additional burn-in coupling between consecutive blocks); and (iii)~within-cycle threshold exogeneity assumes competing advertisers adjust pacing across cycles rather than instantaneously within a single impression tick.
+
+In sum, we answered when auction logs can certify a new bidder: offline full-information replay is exact under exogenous clearing thresholds (Theorem~\ref{thm:exog-exact}), breaks down alongside an exponential $q^{-(H-1)}$ per-round collapse under endogenous market response (Theorem~\ref{thm:exp-sep}), and is cleanly repaired by Suffix-$k$ windowed block control with final-cycle replay and anytime-valid betting certification (Theorem~\ref{thm:suffix-k} \& Corollary~\ref{cor:betting-cs}).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ============================================================================
+\clearpage
+\appendix
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:exog-exact}}{Theorem 1} (Exact Own-Budget Full-Information Replay)}
+\label{app:thm1}
+
+\begin{proof}
+Fix a single cycle $c$ with entering market state $X_c$, exogenous randomness $\xi_c = \{(z_t, \omega_t, r_t)\}_{t=1}^M$, and independent candidate policy randomization $U_\pi$. Let $\cT_c = \{(z_t, P_t, r_t)\}_{t=1}^M$ be the full-information telemetry logged when running any incumbent policy $\pi_0$ under $(\xi_c, X_c)$. By hypothesis (within-cycle threshold exogeneity), the clearing threshold vector $P_t = (P_t^{(1)}, \dots, P_t^{(S)})$ and latent slot conversions $r_t = (r_t^{(1)}, \dots, r_t^{(S)})$ at every impression $t \in \{1, \dots, M\}$ depend solely on $(X_c, \xi_{c,1:t})$ and are invariant to the focal advertiser's bids. Hence the live deployment of candidate $\pi$ under Common Random Numbers $(\xi_c, X_c, U_\pi)$ faces the \emph{exact same} sequence $\{(z_t, P_t, r_t)\}_{t=1}^M$ as recorded in $\cT_c$.
+
+We prove Part~(i) by induction on $t = 1, \dots, M$. At $t = 1$, both the live deployment of $\pi$ and Own-Budget Replay initialize $B_1^{\mathrm{rep}} = B = B_1$ and $\cH_1^{\mathrm{foc},\mathrm{rep}} = \emptyset = \cH_1^{\mathrm{foc}}$, observe the identical feature $z_1$, and share $U_\pi$; thus $b_1^{\mathrm{rep}} = b_1$. Assume for inductive step $t \ge 1$ that $(B_t^{\mathrm{rep}}, \cH_t^{\mathrm{foc},\mathrm{rep}}, b_t^{\mathrm{rep}}) = (B_t, \cH_t^{\mathrm{foc}}, b_t)$. Because the multi-slot first-price clearing rule allocates the highest slot $s \in \{1, \dots, S\}$ with $b_t \ge P_t^{(s)}$ and $e_s b_t \le B_t$, and both runs share identical $(b_t, B_t, P_t, r_t)$, they produce identical winning slot $W_t^{\mathrm{rep}} = W_t$, identical first-price payment $\mathrm{pay}_t^{\mathrm{rep}} = \mathrm{pay}_t$, identical realized conversion $W_t^{\mathrm{rep}} r_t^{\mathrm{rep}} = W_t r_t$, identical next remaining budget $B_{t+1}^{\mathrm{rep}} = B_t - \mathrm{pay}_t = B_{t+1}$, and identical updated focal history $\cH_{t+1}^{\mathrm{foc},\mathrm{rep}} = \cH_{t+1}^{\mathrm{foc}}$. Consequently $b_{t+1}^{\mathrm{rep}} = b_{t+1}$, completing the induction. Since the entire focal trajectory coincides pointwise, every measurable cycle functional $Y(\cdot) \in [0, 1]$ satisfies $\widehat{Y}^{\mathrm{rep}}(\pi; \cT_c, U_\pi) = Y_c(\pi)$ identically.
+
+For Part~(ii), when $K_\pi = K_{\pi_0}$ across cycles $1, \dots, H-1$, the entering state $X_H$ on cycle $H$ has identical marginal law $\nu_0 K_{\pi_0}^{H-1} = \nu_0 K_\pi^{H-1}$ under both $\pi_0$ and $\pi$. By Part~(i), $\E_{\pi_0}[\widehat{Y}^{\mathrm{rep}}(\pi; \cT_H, U_\pi)] = \E_{\pi}[Y_H(\pi)] = \mu^*(\pi)$. Since the $N$ logged blocks are i.i.d.\ with $\widehat{Y}_{j,H}^{\mathrm{rep}} \in [0, 1]$, Hoeffding's inequality (or a predictable betting confidence sequence) certifies $\mu^*(\pi)$ within $\pm \varepsilon$ with probability $\ge 1 - \delta$ using $N = \lceil \frac{1}{2\varepsilon^2}\ln(2/\delta) \rceil = O(\varepsilon^{-2}\log(1/\delta))$ logged blocks with zero candidate deployment and zero dependence on $H$, $M$, or propensities.
+\end{proof}
+
+% ============================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:exp-sep}}{Theorem 2} (Exponential Per-Round vs.\ Whole-Block Separation)}
+\label{app:thm2}
+
+\begin{proof}
+Fix $H \ge 2$, $q \in (0, 1/2]$, $\Delta \in (0, 1/4]$, and $\delta \in (0, 1/8]$ (so $\ln\frac{1}{4\delta} \ge \ln 2 > 0$).
+
+\paragraph{Part (i): Minimax Lower Bound Under Per-Round Randomization.}
+Define two reactive $H$-round single-slot first-price auction markets $\cM_+, \cM_-$ with focal budget $1$, known item value $1$, candidate policy $\pi$ bidding $b_t = 1$, and incumbent policy $\pi_0$ bidding $b_t = 0$. In each block $j \in \{1, \dots, N\}$:
+\begin{itemize}
+    \item Prefix thresholds ($t = 1, \dots, H-1$) are deterministic $P_{j,t} = 2$ in both markets, so neither $\pi$ nor $\pi_0$ wins or spends budget during prefix rounds ($B_{j,H} = 1$ always).
+    \item Define the prefix-alignment indicator $G_j := \ind\{b_{j,1} = \dots = b_{j,H-1} = 1\}$. On terminal round $H$, draw a Bernoulli outcome $Y_j \in \{0, 1\}$ with
+    \[
+        Y_j \mid \{G_j = 1\} \sim \mathrm{Bern}\!\left(\tfrac{1}{2} + s\Delta\right) \quad \text{in } \cM_s\ (s \in \{+,-\}),
+        \qquad
+        Y_j \mid \{G_j = 0\} \sim \mathrm{Bern}\!\left(\tfrac{1}{2}\right) \quad \text{in both } \cM_+, \cM_-,
+    \]
+    and set $P_{j,H} = 0.5$ if $Y_j = 1$ else $P_{j,H} = 2.0$.
+\end{itemize}
+Under full candidate deployment ($b_1 = \dots = b_H = 1$), $G_j = 1$ almost surely and the candidate wins round $H$ iff $P_{j,H} = 0.5$, i.e., iff $Y_j = 1$; thus $\mu^*(\cM_+) = \frac{1}{2} + \Delta$ and $\mu^*(\cM_-) = \frac{1}{2} - \Delta$, separated by $2\Delta$.
+
+Let $O_j = (A_{j,1:H}, b_{j,1:H}, P_{j,1:H})$ denote the complete full-telemetry observation on block $j$ under per-round i.i.d.\ exploration $A_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bern}(q)$, and let $r := \Prob(G_j = 1) = q^{H-1}$. Notice that $(A_{j,1:H}, b_{j,1:H}, P_{j,1:H-1})$ has the \emph{exact same distribution} under $\cM_+$ and $\cM_-$, and conditioned on $G_j = 0$, $P_{j,H}$ also has the exact same distribution ($\mathrm{Bern}(1/2)$) under both markets. Conditioned on $G_j = 1$, $P_{j,H}$ is a bijection of $Y_j \sim \mathrm{Bern}(\frac{1}{2} \pm \Delta)$. Therefore, letting $P_+$ and $P_-$ denote the single-block laws of $O_j$ under $\cM_+$ and $\cM_-$:
+\begin{enumerate}
+    \item \emph{Exact $N$-block Total Variation:} Letting $J := \sum_{j=1}^N G_j \sim \mathrm{Bin}(N, r)$ denote the number of informative blocks, sufficiency of $(J, \sum_{j: G_j=1} Y_j)$ for testing $P_+^{\otimes N}$ vs.\ $P_-^{\otimes N}$ immediately yields
+    \[
+        \TV(P_+^{\otimes N}, P_-^{\otimes N}) = \E_{J \sim \mathrm{Bin}(N, r)}\!\Big[\TV\!\big(\mathrm{Bin}(J, \tfrac{1}{2}+\Delta),\, \mathrm{Bin}(J, \tfrac{1}{2}-\Delta)\big)\Big].
+    \]
+    \item \emph{Exact KL Bound and Bretagnolle--Huber Lower Bound:} By the chain rule of KL divergence,
+    \[
+        \KL(P_+ \,\|\, P_-) = r \cdot \KL\!\big(\mathrm{Bern}(\tfrac{1}{2}+\Delta) \,\|\, \mathrm{Bern}(\tfrac{1}{2}-\Delta)\big) = 2r\Delta \ln\!\left(\frac{1 + 2\Delta}{1 - 2\Delta}\right).
+    \]
+    For $x := 2\Delta \in (0, 1/2]$, Taylor expansion gives $\ln\frac{1+x}{1-x} = 2\sum_{k=0}^\infty \frac{x^{2k+1}}{2k+1} \le 2x \sum_{k=0}^\infty x^{2k} = \frac{2x}{1-x^2} \le \frac{8}{3}x = \frac{16}{3}\Delta$ (since $1 - x^2 \ge 3/4$). Hence
+    \[
+        \KL(P_+ \,\|\, P_-) \le \frac{32}{3}\, r \Delta^2 = \frac{32}{3}\, q^{H-1} \Delta^2.
+    \]
+    By tensorization over $N$ i.i.d.\ blocks, $\KL(P_+^{\otimes N} \,\|\, P_-^{\otimes N}) = N\,\KL(P_+ \,\|\, P_-) \le \frac{32}{3} N q^{H-1} \Delta^2$. Now let $\hat{\mu}$ be any estimator of $\mu^*$ from $(O_1, \dots, O_N)$. Since $|\mu^*(\cM_+) - \mu^*(\cM_-)| = 2\Delta$, the events $E_+ := \{|\hat{\mu} - \mu^*(\cM_+)| < \Delta\}$ and $E_- := \{|\hat{\mu} - \mu^*(\cM_-)| < \Delta\}$ are disjoint. Applying the Bretagnolle--Huber inequality~\citep{bretagnolle1979estimation}:
+    \[
+        \max_{s \in \{+,-\}} \Prob_{\cM_s}\!\big(|\hat{\mu} - \mu^*(\cM_s)| \ge \Delta\big)
+        \ge \frac{1}{2}\Big(\Prob_{\cM_+}(E_+^c) + \Prob_{\cM_-}(E_+)\Big)
+        \ge \frac{1}{4}\exp\!\Big(-\KL(P_+^{\otimes N} \,\|\, P_-^{\otimes N})\Big).
+    \]
+    Requiring the worst-case failure probability to be at most $\delta$ implies $\frac{32}{3} N q^{H-1} \Delta^2 \ge \ln\frac{1}{4\delta}$, i.e., $N \ge \frac{3}{32\, q^{H-1}\Delta^2}\ln\frac{1}{4\delta}$.
+\end{enumerate}
+
+\paragraph{Part (ii): Whole-Block Upper Bound.}
+Under whole-block randomization, each block $j$ independently draws a single coin $A_j \sim \mathrm{Bern}(q)$ and deploys $\pi$ on all $H$ rounds whenever $A_j = 1$ (avoiding any within-cycle exogeneity requirement). The marginal exposure rate on every round $t \in \{1, \dots, H\}$ is identically $\Prob(A_j = 1) = q$. Whenever $A_j = 1$, $G_j = 1$ deterministically and the observed terminal score $Y_{j,H} \in [0, 1]$ is strictly unbiased for $\mu^*(\pi)$. The number of accepted blocks $J = \sum_{j=1}^N A_j \sim \mathrm{Bin}(N, q)$ satisfies $\Prob(J < \frac{1}{2}Nq) \le \exp(-Nq/8) \le \delta/2$ for $N \ge \frac{8}{q}\ln(2/\delta)$. Conditioned on $J \ge \frac{1}{2}Nq$, Hoeffding's inequality yields $|\bar{Y}_J - \mu^*(\pi)| \le \sqrt{\frac{\ln(4/\delta)}{2J}} \le \Delta$ with probability $\ge 1 - \delta/2$ whenever $N \ge \frac{1}{q\Delta^2}\ln(4/\delta)$. Taking $N = O\!\big(\frac{\log(1/\delta)}{q\Delta^2}\big)$ proves the fixed-sample certification bound (and Corollary~\ref{cor:betting-cs} with $\bar{b}_{H-1} = 0$ provides the corresponding anytime-valid betting CS).
+\end{proof}
+
+% ============================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:suffix-k}}{Theorem 3} (\texorpdfstring{Suffix-$k$}{Suffix-k} Bias--Exposure Tradeoff \& Shift-Register Lower Bound)}
+\label{app:thm3}
+
+\begin{proof}
+\emph{Part (i):} On each block $j$, candidate $\pi$ is deployed on cycle $c \in \{1, \dots, H-1\}$ iff $A_j = 1$ and $c \ge H - k$, which covers $k$ of the $H - 1$ prefix cycles whenever $A_j = 1$ (probability $q$). Thus the expected fraction of candidate-deployed prefix cycles is $\frac{k}{H-1}q$. Every block with $A_j = 1$ yields a valid Suffix-$k$ sample, so the informative block rate is identically $q$ for all $k \ge 1$ (and $1$ for $k=0$).
+
+\emph{Part (ii):} Condition on $A_j = 1$. After $H - 1 - k$ prefix cycles under $\pi_0$, the rival state law is $\nu_{\mathrm{pre},k} := \nu_0 K_{\pi_0}^{H-1-k}$, whereas under sustained candidate deployment it is $\nu^*_{\mathrm{pre},k} := \nu_0 K_\pi^{H-1-k}$, with $W_1(\nu_{\mathrm{pre},k}, \nu^*_{\mathrm{pre},k}) = D_k \le \mathrm{diam}(\cX) \le 1$ (and $D_{H-1} = W_1(\nu_0, \nu_0) = 0$). Executing $k$ identical cycles under $\pi$ applies $K_\pi^k$ to both laws. Iterating Assumption~\ref{assump:w1-lip}(a) ($W_1$-contraction with factor $\gamma$) yields
+\[
+    W_1\!\big(\nu_{\mathrm{pre},k} K_\pi^k,\; \nu^*_{\mathrm{pre},k} K_\pi^k\big) \le \gamma^k\, W_1(\nu_{\mathrm{pre},k}, \nu^*_{\mathrm{pre},k}) = D_k \gamma^k.
+\]
+On evaluation cycle $H$, by Theorem~\ref{thm:exog-exact}(i), conditioned on the entering state $X_H$, own-budget full-information replay satisfies $\E[\widehat{Y}^{\mathrm{rep}}(\pi; \cT_H, U_\pi) \mid X_H = x] = \E[Y_H(\pi) \mid X_H = x] = g_\pi(x)$. Therefore $\mu_k = \E_{X \sim \nu_{\mathrm{pre},k} K_\pi^k}[g_\pi(X)]$ and $\mu^*(\pi) = \E_{X \sim \nu^*_{\mathrm{pre},k} K_\pi^k}[g_\pi(X)]$. By Kantorovich--Rubinstein duality for the $L_g$-Lipschitz function $g_\pi$ together with the trivial $[0, 1]$-range cap $|g_\pi(x) - g_\pi(y)| \le 1$:
+\[
+    |\mu_k - \mu^*(\pi)| \le \min\!\Big(1,\; L_g\, W_1\big(\nu_{\mathrm{pre},k} K_\pi^k,\, \nu^*_{\mathrm{pre},k} K_\pi^k\big)\Big) \le \min\!\big(1,\; L_g D_k \gamma^k\big) = b_k,
+\]
+with $b_{H-1} = 0$ since $D_{H-1} = 0$.
+
+\emph{Part (iii) (Contractive Shift-Register Construction):} Fix $\gamma \in (0, 1)$, $H \ge 2$ ($n := H - 1$), and gate depth $L \in \{1, \dots, n\}$. Define the state space $\cX = \{0, 1\}^n$ equipped with the geometrically weighted Hamming metric $d(x, y) := \sum_{i=1}^n w_i |x_i - y_i|$ where $w_i := (1 - \gamma)\gamma^{i-1}$ (so $\mathrm{diam}(\cX) = \sum_{i=1}^n w_i = 1 - \gamma^n < 1$). Initialize $X_1 = (0, \dots, 0) \in \cX$. In each prefix cycle $c \in \{1, \dots, n\}$, candidate $\pi$ submits bit $a_c = 1$ and incumbent $\pi_0$ submits $a_c = 0$, updating the register by right-shifting $X_{c+1} = (a_c, X_{c,1}, \dots, X_{c,n-1})$. For any two states $x, y \in \cX$ sharing the same action $a \in \{0, 1\}$,
+\[
+    d\big((a, x_1, \dots, x_{n-1}),\, (a, y_1, \dots, y_{n-1})\big) = \sum_{i=2}^n w_i |x_{i-1} - y_{i-1}| = \gamma \sum_{j=1}^{n-1} w_j |x_j - y_j| \le \gamma\, d(x, y),
+\]
+so both $K_\pi$ and $K_{\pi_0}$ are exact $\gamma$-contractions in $W_1$. Let $s(x) := \sum_{i=1}^n w_i x_i$ and $\Delta_L := w_L / 8 = \frac{1}{8}(1-\gamma)\gamma^{L-1}$. Define two markets $\cM_0, \cM_1$ whose final-cycle threshold is $P_H = 0.5$ w.p.\ $p_m(X_H)$ (else $2.0$), where
+\[
+    p_0(x) := \tfrac{1}{2} + \tfrac{1}{8} s(x), \qquad
+    p_1(x) := p_0(x) + \Delta_L\, \ind\{x_1 = \dots = x_L = 1\}.
+\]
+Since changing any bit $x_j$ ($j \le L$) increases $d(x, y)$ by at least $w_j \ge w_L$, the indicator $\ind\{x_1=\dots=x_L=1\}$ is $(1/w_L)$-Lipschitz w.r.t.\ $d$, so $p_1$ is Lipschitz with $L_g \le \frac{1}{8} + \frac{\Delta_L}{w_L} = \frac{1}{4}$ (and $p_0$ has $L_g = \frac{1}{8}$). Under sustained candidate deployment, $X_H = (1, \dots, 1)$, so $\mu^*(\cM_m) = \frac{1}{2} + \frac{1}{8}(1-\gamma^n) + m\Delta_L$. Under Suffix-$k$, the register entering cycle $H$ is $X_H = (\underbrace{1,\dots,1}_k, 0, \dots, 0)$ whenever $A_j = 1$:
+\begin{itemize}
+    \item If $k < L$, then $x_L = 0$ always, so $\ind\{x_1 = \dots = x_L = 1\} = 0$ identically; hence $p_1(X_H) = p_0(X_H) = \frac{1}{2} + \frac{1}{8}(1 - \gamma^k)$, the observed distributions under $\cM_0$ and $\cM_1$ are identically equal (zero identifiability), and under $\cM_1$ the bias is $\mu^*(\cM_1) - \mu_k = \frac{1}{8}(\gamma^k - \gamma^n) + \Delta_L \ge \Delta_L$.
+    \item If $k \ge L$, then whenever $A_j = 1$ (rate $q$), the gate fires deterministically ($x_1 = \dots = x_L = 1$), separating $\cM_1$ from $\cM_0$ by $\Delta_L$ at constant rate $q$ (compared to $q^L$ under per-round i.i.d.\ coins).
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{Proof of \texorpdfstring{Corollary~\ref{cor:betting-cs}}{Corollary 4} (Anytime-Valid Padded Betting Certification)}
+\label{app:cor4}
+
+\begin{proof}
+Let $\widehat{Y}_1, \widehat{Y}_2, \dots \in [0, 1]$ denote the sequence of accepted Suffix-$k$ replayed scores across independent blocks (where $A_j = 1$), each having mean $\mu_k := \E[\widehat{Y}_i] \in [0, 1]$ satisfying $|\mu_k - \mu^*(\pi)| \le b_k \le \bar{b}_k$ by Theorem~\ref{thm:suffix-k}(ii). On the uniform grid $\mathcal{G}_\Delta = \{0, \Delta, \dots, 1\}$, let $\hat{\mu}_{i-1} = \frac{0.5 + \sum_{r<i}\widehat{Y}_r}{i} \in [0, 1]$ and $\hat{v}_{i-1} = \frac{0.05 + \sum_{r<i}(\widehat{Y}_r - \hat{\mu}_{r-1})^2}{i}$ be $\cF_{i-1}$-measurable predictable estimates, and define predictable Kelly bets $\lambda_i^{\mathrm{hi}}(g) = \mathrm{clip}\!\big(\frac{g - \hat{\mu}_{i-1}}{\hat{v}_{i-1} + (g - \hat{\mu}_{i-1})^2 + 0.005}, 0, \bar{\lambda}^{\mathrm{hi}}(g)\big)$ (with $\bar{\lambda}^{\mathrm{hi}}(g) = c/(1-g)$ for $g < 1$ and $50$ for $g = 1$, $c=0.85$) and symmetrically $\lambda_i^{\mathrm{lo}}(g)$ using $\hat{\mu}_{i-1} - g$ and cap $c/g$ ($50$ at $g=0$). Define wealth processes $W_t^{\mathrm{hi}}(g) = \prod_{i=1}^t (1 + \lambda_i^{\mathrm{hi}}(g)(g - \widehat{Y}_i))$ and $W_t^{\mathrm{lo}}(g) = \prod_{i=1}^t (1 + \lambda_i^{\mathrm{lo}}(g)(\widehat{Y}_i - g))$ with threshold $\tau_{\mathrm{th}} = 2/\delta$, and define the extremal surviving grid endpoints
+\[
+    g_t^{\mathrm{hi}} := \max\!\big\{g \in \mathcal{G}_\Delta : \max_{1 \le s \le t} W_s^{\mathrm{hi}}(g) < \tau_{\mathrm{th}}\big\}, \qquad
+    g_t^{\mathrm{lo}} := \min\!\big\{g \in \mathcal{G}_\Delta : \max_{1 \le s \le t} W_s^{\mathrm{lo}}(g) < \tau_{\mathrm{th}}\big\}.
+\]
+
+\emph{Upper-bound validity (zero grid union bound):} Because $\hat{\mu}_{i-1} \ge 0$, at $g = 0$ we have $0 - \hat{\mu}_{i-1} \le 0 \Rightarrow \lambda_i^{\mathrm{hi}}(0) = 0$ identically, so $W_t^{\mathrm{hi}}(0) = 1 < \tau_{\mathrm{th}}$ for all $t$ and the surviving set is always nonempty ($g_t^{\mathrm{hi}} \ge 0$). If $\mu^*(\pi) - \bar{b}_k \le 0$, then at every step $s \ge 1$ we have $g_s^{\mathrm{hi}} + \Delta + \bar{b}_k > \bar{b}_k \ge \mu^*(\pi)$ and $\mu^*(\pi) \le 1$, so $\min(1, g_s^{\mathrm{hi}} + \Delta + \bar{b}_k) \ge \mu^*(\pi)$ for all $s$, implying the running intersection $\hat{U}_t \ge \mu^*(\pi)$ deterministically. Assume therefore that $\mu^*(\pi) - \bar{b}_k \in (0, 1]$, and let $g_* \in \mathcal{G}_\Delta$ be the unique deterministic grid point satisfying $g_* \le \mu^*(\pi) - \bar{b}_k < g_* + \Delta$ (if $\mu^*(\pi) - \bar{b}_k = 1$, then $\mu^*(\pi) = 1, \bar{b}_k = 0 \Rightarrow \widehat{Y}_i = 1$ a.s.\ and $W_t^{\mathrm{hi}}(1) = 1 < \tau_{\mathrm{th}}$ for all $t$). On the bad event $\{\exists t \ge 1 : \hat{U}_t < \mu^*(\pi)\}$, let $t_0 := \inf\{t \ge 1 : \hat{U}_t < \mu^*(\pi)\}$. Since $\hat{U}_{t_0} = \min(\hat{U}_{t_0-1}, \min(1, g_{t_0}^{\mathrm{hi}} + \Delta + \bar{b}_k)) < \mu^*(\pi) \le 1$, the new update at $t_0$ must cross $\mu^*(\pi)$: $g_{t_0}^{\mathrm{hi}} + \Delta + \bar{b}_k < \mu^*(\pi)$, which rearranges to $g_{t_0}^{\mathrm{hi}} < (\mu^*(\pi) - \bar{b}_k) - \Delta < g_*$. By definition of $g_{t_0}^{\mathrm{hi}}$ as the largest surviving grid point, $g_*$ itself must have been rejected: $\max_{1 \le s \le t_0} W_s^{\mathrm{hi}}(g_*) \ge \tau_{\mathrm{th}}$. Since $g_* \le \mu^*(\pi) - \bar{b}_k \le \mu_k = \E[\widehat{Y}_i \mid \cF_{i-1}]$, we have $\E[g_* - \widehat{Y}_i \mid \cF_{i-1}] \le 0$ and every factor satisfies $1 + \lambda_i^{\mathrm{hi}}(g_*)(g_* - \widehat{Y}_i) \ge 1 - c > 0$. Thus $\{W_t^{\mathrm{hi}}(g_*)\}_{t \ge 0}$ is a nonnegative supermartingale initialized at $1$, and Ville's maximal inequality~\citep{ville1939etude} yields $\Prob(\exists t \ge 1 : \hat{U}_t < \mu^*(\pi)) \le 1/\tau_{\mathrm{th}} = \delta/2$ with \emph{zero} grid union-bound factor.
+
+\emph{Lower-bound validity and union bound:} Symmetrically, at $g = 1$ we have $\hat{\mu}_{i-1} - 1 \le 0 \Rightarrow \lambda_i^{\mathrm{lo}}(1) = 0 \Rightarrow W_t^{\mathrm{lo}}(1) = 1 < \tau_{\mathrm{th}}$, so $g_t^{\mathrm{lo}} \le 1$ is always well-defined. If $\mu^*(\pi) + \bar{b}_k \ge 1$, then $g_s^{\mathrm{lo}} - \Delta - \bar{b}_k < 1 - \bar{b}_k \le \mu^*(\pi)$ and $0 \le \mu^*(\pi)$ at all $s$, so $\hat{L}_t \le \mu^*(\pi)$ deterministically. Otherwise let $g^* \in \mathcal{G}_\Delta$ be the unique deterministic grid point satisfying $g^* - \Delta < \mu^*(\pi) + \bar{b}_k \le g^*$ (with $\widehat{Y}_i = 0$ a.s.\ when $\mu^*(\pi)+\bar{b}_k=0$). At the first crossing time $t_0 := \inf\{t \ge 1 : \hat{L}_t > \mu^*(\pi)\}$, since $\mu^*(\pi) \ge 0$, we must have $g_{t_0}^{\mathrm{lo}} - \Delta - \bar{b}_k > \mu^*(\pi) \Rightarrow g_{t_0}^{\mathrm{lo}} > g^*$, forcing $\max_{s \le t_0} W_s^{\mathrm{lo}}(g^*) \ge \tau_{\mathrm{th}}$. Because $\{W_t^{\mathrm{lo}}(g^*)\}$ is a nonnegative supermartingale initialized at $1$, Ville's inequality gives $\Prob(\exists t \ge 1 : \hat{L}_t > \mu^*(\pi)) \le \delta/2$. A union bound over the two sides gives $\Prob(\forall t \ge 1 : \mu^*(\pi) \in [\hat{L}_t, \hat{U}_t]) \ge 1 - \delta$.
+\end{proof}
+
+% ============================================================================
+\section{Experimental Details, Architectures, and Reproducibility}
+\label{app:exp-details}
+
+\paragraph{Hardware \& Runtime.}
+All neural auto-bidder models (4 architectures $\times$ 3 seeds $\times$ 2 markets $=$ 24 trained PyTorch networks) were trained on an \textbf{NVIDIA L4 GPU} (22 GB VRAM, PyTorch \texttt{2.14.1+cu130}), followed by parallel 10-worker evaluation across all 3 seeds, full $k=0..7$ Pareto sweeps, and 40-replication empirical coverage audits (total end-to-end runtime: $1,438.9$ seconds).
+
+\paragraph{Neural Auto-Bidder Architectures \& Training.}
+Every tick observation $s_t \in \R^8$ uses strictly pre-tick state features: remaining time ratio, remaining budget ratio, cumulative spend/budget, cumulative conversions/$V_{\max}$, capped cumulative CPA ratio, tick mean $\widehat{\mathrm{pCVR}}$, prior-tick win rate, and prior-tick mean payment/$C$ (normalized by training mean/std).
+\begin{itemize}
+    \item \textbf{BC-MLP:} 2-hidden-layer MLP ($128$ units, LayerNorm, GELU, Softplus output clipped to $[0.15, 1.50]$), AdamW ($\text{lr}=10^{-3}$, 25 epochs, batch size $256$).
+    \item \textbf{IQL (High-Vol):} Twin Q-networks, expectile V-network ($\tau = 0.85$), and advantage-weighted policy network ($\beta = 5.0$, Polyak $\alpha_{\mathrm{ema}} = 0.005$), AdamW ($\text{lr}=10^{-3}$, 35 epochs).
+    \item \textbf{DT (High-RTG) \& DT (CPA-Aware):} 3-layer, 4-head causal Transformer ($d_{\mathrm{model}}=64$, GELU, pre-norm, causal attention mask) conditioned on $(s_{1:t}, \mathrm{RTG}_{1:t}, a_{0:t-1})$ over $T=16$ ticks, AdamW ($\text{lr}=2\times 10^{-3}$, 40 epochs, batch size $64$). \texttt{DT (High-RTG)} trains on raw conversion rewards ($r_t = \text{conv}_t / V_{\max}$) with inference target $\mathrm{RTG}_0 = 0.90$ (\texttt{ReactiveFPA-6}) / $0.88$ (\texttt{AuctionNet-48}); \texttt{DT (CPA-Aware)} subtracts $0.45 \cdot \ind\{\CPA > C\}$ at terminal tick $T$ and targets $\mathrm{RTG}_0 = 0.45$ / $0.42$.
+\end{itemize}
+
+\paragraph{Market Specifications.}
+Both exchanges use $H = 8$ cycles/block, $T = 16$ ticks $\times 25$ impressions $= 400$ auctions/cycle, $B = 540.0$, $C = 12.0$, and projected dual-pacing rivals on $[-0.80, 0.80]^{N_r}$. \texttt{ReactiveFPA-6} sets $N_r = 6$, $V_{\max} = 60.0$, $\eta = 0.28$, elasticity $1.15$, rival shared/bg budgets $95/85$, and rival quality signal $0.35\,\widehat{\mathrm{pCVR}} + 0.65\,\mathrm{pCVR}_{\mathrm{true}}$. \texttt{AuctionNet-48} sets $N_r = 47$ (48 total advertisers across 6 categories), $S = 3$ slots with exposures $(1.00, 0.72, 0.48)$, reserve $0.01$, $V_{\max} = 65.0$, $\eta = 0.30$, elasticity $1.25$, rival shared/bg budgets $34/28$, and rival quality signal $0.30\,\widehat{\mathrm{pCVR}} + 0.70\,\mathrm{pCVR}_{\mathrm{true}}$. For Theorem~3 padded \texttt{Suffix-$k=4$ ($+b_4$)}, $\bar{b}_4$ is audited from 120 independent CRN pairs ($\lceil(\widehat{|b_4|} + 2\,\mathrm{SE})\cdot 200\rceil/200$).
+
+\end{document}
