@@ -352,6 +352,7 @@ class ReactiveFPAExchange:
                 "rem_budget": focal_rem,
                 "budget": cfg.focal_budget,
                 "target_cpa": cfg.target_cpa,
+                "value_norm_cap": cfg.value_norm_cap,
                 "cum_spend": focal_spend,
                 "cum_conv": float(focal_conv),
                 "cum_cpa": focal_spend / max(focal_conv, 1.0),
@@ -390,19 +391,21 @@ class ReactiveFPAExchange:
             last_conv = float(t_conv)
             last_mean_paid = t_spend / max(1, t_wins)
             if record_telemetry:
+                # Strictly pre-tick observations (exact match with select_multiplier obs_dict; zero leakage!)
                 tick_records.append({
                     "tick": float(t),
                     "time_left": obs_dict["time_left"],
                     "budget_left": obs_dict["budget_left"],
-                    "cum_spend_norm": focal_spend / cfg.focal_budget,
-                    "cum_conv_norm": focal_conv / cfg.value_norm_cap,
-                    "cum_cpa_ratio": min(3.0, (focal_spend / max(focal_conv, 1.0)) / cfg.target_cpa),
+                    "cum_spend_norm": obs_dict["cum_spend"] / cfg.focal_budget,
+                    "cum_conv_norm": obs_dict["cum_conv"] / cfg.value_norm_cap,
+                    "cum_cpa_ratio": min(3.0, obs_dict["cum_cpa"] / cfg.target_cpa),
                     "mean_pcvr": mean_pcvr_t,
-                    "last_win_rate": last_win_rate,
-                    "last_mean_paid_norm": last_mean_paid / cfg.target_cpa,
+                    "last_win_rate": obs_dict["last_win_rate"],
+                    "last_mean_paid_norm": obs_dict["last_mean_paid"] / cfg.target_cpa,
                     "action_mult": mult_t,
                     "tick_conv": float(t_conv),
                     "tick_spend": t_spend,
+                    "value_norm_cap": cfg.value_norm_cap,
                 })
 
         # Rival cross-cycle projected dual-pacing update (Proposition 3 contraction!)
@@ -483,6 +486,7 @@ def replay_cycle_full_info(
             "rem_budget": focal_rem,
             "budget": cfg.focal_budget,
             "target_cpa": cfg.target_cpa,
+            "value_norm_cap": cfg.value_norm_cap,
             "cum_spend": focal_spend,
             "cum_conv": float(focal_conv),
             "cum_cpa": focal_spend / max(focal_conv, 1.0),

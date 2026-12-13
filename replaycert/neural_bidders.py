@@ -19,12 +19,13 @@ from replaycert.theory_envs import BaseTickBidder
 OBS_DIM = 8
 
 
-def obs_dict_to_vec(obs: Dict[str, float], target_cpa: float = 10.0, value_norm_cap: float = 35.0) -> np.ndarray:
+def obs_dict_to_vec(obs: Dict[str, float], target_cpa: float = 12.0, value_norm_cap: float = 60.0) -> np.ndarray:
+    vcap = float(obs.get("value_norm_cap", value_norm_cap))
     return np.array([
         obs["time_left"],
         obs["budget_left"],
         obs["cum_spend"] / max(obs["budget"], 1e-6),
-        obs["cum_conv"] / max(value_norm_cap, 1e-6),
+        obs["cum_conv"] / max(vcap, 1e-6),
         min(3.0, obs["cum_cpa"] / max(target_cpa, 1e-6)),
         obs["mean_pcvr"],
         obs["last_win_rate"],
@@ -48,6 +49,7 @@ def record_to_vec(rec: Dict[str, float]) -> np.ndarray:
 def extract_dataset_from_cycles(
     cycles: List[Dict[str, Any]],
     cpa_penalty_weight: float = 0.0,
+    value_norm_cap: float = 60.0,
 ) -> Dict[str, np.ndarray]:
     """Convert logged cycle telemetry into (states, actions, rewards, next_states, dones, rtgs, seq_states, seq_actions, seq_rtgs)."""
     all_s, all_a, all_r, all_ns, all_d = [], [], [], [], []
@@ -55,10 +57,11 @@ def extract_dataset_from_cycles(
     for cyc in cycles:
         recs = cyc["tick_records"]
         T = len(recs)
+        vcap = float(recs[0].get("value_norm_cap", value_norm_cap)) if T > 0 else float(value_norm_cap)
         s_ep = np.stack([record_to_vec(r) for r in recs], axis=0)  # (T, OBS_DIM)
         a_ep = np.array([r["action_mult"] for r in recs], dtype=np.float32)
-        # Step reward: conversions per tick + optional terminal CPA violation penalty
-        r_ep = np.array([r["tick_conv"] / 35.0 for r in recs], dtype=np.float32)
+        # Step reward: conversions per tick normalized by vcap + optional terminal CPA violation penalty
+        r_ep = np.array([r["tick_conv"] / max(vcap, 1e-6) for r in recs], dtype=np.float32)
         if cpa_penalty_weight > 0.0 and cyc["cpa_viol"] > 0.5:
             r_ep[-1] -= cpa_penalty_weight
         rtg_ep = np.cumsum(r_ep[::-1])[::-1].astype(np.float32)
@@ -138,7 +141,7 @@ class BCMLPBidder(BaseTickBidder):
 
     @torch.no_grad()
     def select_multiplier(self, obs: Dict[str, float], rng: np.random.Generator) -> float:
-        x = (obs_dict_to_vec(obs, obs["target_cpa"]) - self.obs_mean) / self.obs_std
+        x = (obs_dict_to_vec(obs, obs["target_cpa"], obs.get("value_norm_cap", 60.0)) - self.obs_mean) / self.obs_std
         t = torch.from_numpy(x[None, :]).to(self.device)
         val = float(F.softplus(self.model(t)).item())
         return float(np.clip(val, 0.15, 1.50))
@@ -227,7 +230,7 @@ class IQLBidder(BaseTickBidder):
 
     @torch.no_grad()
     def select_multiplier(self, obs: Dict[str, float], rng: np.random.Generator) -> float:
-        x = (obs_dict_to_vec(obs, obs["target_cpa"]) - self.obs_mean) / self.obs_std
+        x = (obs_dict_to_vec(obs, obs["target_cpa"], obs.get("value_norm_cap", 60.0)) - self.obs_mean) / self.obs_std
         t = torch.from_numpy(x[None, :]).to(self.device)
         val = float(F.softplus(self.pi(t)).item())
         return float(np.clip(val, 0.15, 1.50))
@@ -267,10 +270,12 @@ class DecisionTransformerBidder(BaseTickBidder):
         d_model: int = 64,
         n_heads: int = 4,
         n_layers: int = 3,
+        value_norm_cap: float = 60.0,
         device: str = "cpu",
     ) -> None:
         self.name = name
         self.target_rtg = float(target_rtg)
+        self.value_norm_cap = float(value_norm_cap)
         self.device = torch.device(device)
         self.model = _CausalDT(OBS_DIM, d_model=d_model, n_heads=n_heads, n_layers=n_layers).to(self.device)
         self.obs_mean = np.zeros(OBS_DIM, dtype=np.float32)
@@ -319,9 +324,10 @@ class DecisionTransformerBidder(BaseTickBidder):
 
     @torch.no_grad()
     def select_multiplier(self, obs: Dict[str, float], rng: np.random.Generator) -> float:
+        vcap = float(obs.get("value_norm_cap", self.value_norm_cap))
         if len(self._s_hist) > 0:
-            self._curr_rtg = max(0.0, self._curr_rtg - obs["last_conv"] / 35.0)
-        x = (obs_dict_to_vec(obs, obs["target_cpa"]) - self.obs_mean) / self.obs_std
+            self._curr_rtg = max(0.0, self._curr_rtg - obs["last_conv"] / max(vcap, 1e-6))
+        x = (obs_dict_to_vec(obs, obs["target_cpa"], vcap) - self.obs_mean) / self.obs_std
         self._s_hist.append(x)
         self._rtg_hist.append(self._curr_rtg)
         prev_a = self._pa_hist[-1] if self._pa_hist else 0.0
